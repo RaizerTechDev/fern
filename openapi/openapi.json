@@ -1,0 +1,3473 @@
+{
+  "info": {
+    "_postman_id": "fde775cd-405a-4018-a061-e20de049cc54",
+    "name": "API Conecta Ajuda",
+    "description": "## 📋 Conecta Ajuda - **Gestão Inteligente de Doações**\n\n## 🌊 Objetivo do Projeto\n\nO **Conecta Ajuda** nasceu da observação das enchentes recorrentes no Brasil. Em momentos de crise, a solidariedade transborda, mas a logística de distribuição muitas vezes se torna um gargalo. Este sistema visa conectar administrafdores e doadores a necessidades reais de Centros de Distribuição (CDs) de forma inteligente, garantindo que o item certo chegue ao lugar certo.\n\n---\n\n## 🛠️ Tecnologias de Segurança e Integridade\n\n- **Autenticação:** JWT (JSON Web Token) via Header `Authorization: Bearer` .\n    \n- **Segurança:** Criptografia de senhas com `bcrypt` (Salt: 10).\n    \n- **Validação:** Schemas rigorosos com `Joi` para evitar dados inconsistentes.\n    \n- **Persistência:** Banco de dados relacional com integridade referencial (PostgreSQL).  \n    \n\n## 🔐 Autenticação e Usuários\n\n### 1\\. Cadastro de Usuário (`POST /usuarios`)\n\nCria uma nova conta. O `centro_id` é o vínculo do voluntário com o local físico.\n\n- **Body (JSON):**\n    \n\nJSON\n\n```\n{\n  \"nome\": \"Rafael Raizer\",\n  \"email\": \"rafael@email.com\",\n  \"senha\": \"admin123\",\n  \"tipo\": \"ADMIN\", \n  \"centro_id\": 1 // Descomente para ADMIN escolher onde voluntariar\n}\n\n ```\n\n### 2\\. Login (`POST /usuarios/login`)\n\nGera o token de acesso.\n\n- **Response:**\n    \n\nJSON\n\n```\n{\n  \"token\": \"eyJhbGciOiJIUzI1...\",\n  \"usuario\": { \"id\": 1, \"nome\": \"Rafael\", \"tipo\": \"ADMIN\" }\n}\n\n ```\n\n---\n\n## 📦 Gestão de Itens e Necessidades (CRUD de Posts)\n\n### 3\\. Criar Necessidade (`POST /lista-necessidades`)\n\n_Restrito: ADMIN_. Define o que o CD precisa.\n\n- **Lógica:** Se a `categoria_nome` não existir, o sistema a cria automaticamente.\n    \n- **Body:**\n    \n\nJSON\n\n```\n{\n  \"item_nome\": \"Fraldas G\",\n  \"quantidade_objetivo\": 50,\n  \"categoria_nome\": \"Infantil\",\n  \"centro_id\": 1,\n  \"prioridade\": \"ALTA\"\n}\n\n ```\n\n### 4\\. Listar Dashboard (`GET /lista-necessidades`)\n\n_Público/Autenticado_. Retorna a lista completa com porcentagem de conclusão e administradores responsáveis por cada local.\n\n---\n\n## 🤝 Fluxo de Doação (Relacionamento Usuário-Item)\n\n### 5\\. Registrar Intenção (`POST /registro-doacoes`)\n\nO doador informa o que levará ao CD.\n\n- **Status Inicial:** `PENDENTE`.\n    \n- **Item Avulso:** Caso o item não esteja na lista oficial, usa-se `item_avulso_nome`.\n    \n- **Body:**\n    \n\nJSON\n\n```\n{\n  \"necessidade_id\": 5, \n  \"usuario_id\": 2,\n  \"quantidade_doada\": 10\n}\n\n ```\n\n### 6\\. Confirmar Entrega (`PUT /registro-doacoes/:id`)\n\n_Restrito: ADMIN_. O \"Xeque-Mate\" do processo.\n\n- **Lógica:** O administrador atualiza para `ENTREGUE` somente quando o item chega fisicamente.\n    \n- **Consequência:** 1. O sistema soma a quantidade entregue ao total da `Necessidade`.  \n    2\\. O item sai da lista de \"doações pendentes\" para o histórico de estoque.\n    \n- **Body:**\n    \n\nJSON\n\n```\n{\n  \"status\": \"ENTREGUE\"\n}\n\n ```\n\n---\n\n## 🏢 Centros de Distribuição (CDs)\n\n### 7\\. CRUD Centros (`GET`, `POST`, `PUT` `/centros`)\n\nGerenciamento dos locais físicos. Fundamental para que o voluntário saiba onde está alocado e o doador saiba onde entregar.\n\n---\n\n## ⚠️ Regras de Erro (HTTP Status)\n\n- **400 Bad Request:** Erro na validação do Joi (ex: senha curta ou campo faltando).\n    \n- **401 Unauthorized:** Token JWT ausente ou inválido.\n    \n- **403 Forbidden:** Usuário logado tentando fazer algo que só o ADMIN pode (ex: deletar usuários).\n    \n- **404 Not Found:** ID inexistente no banco.\n    \n- **500 Internal Server Error:** Erro de conexão com o banco ou violação de chave estrangeira (tentar deletar algo que possui vínculos).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "19569624"
+  },
+  "item": [
+    {
+      "name": "Recurso de Autenticação e Usuários",
+      "item": [
+        {
+          "name": "Cadastar Administrador",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjpudWxsLCJpYXQiOjE3NzcxNDA0MTQsImV4cCI6MTc3NzIyNjgxNH0.nolOxnFFU6UNu4xlXl0U6BGjvA7JYHgswht4fFRp6Ks",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nome\": \"Rafael\",\r\n  \"email\": \"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\",\r\n    \"tipo\": \"ADMIN\",\r\n    \"centro_id\": \"1\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "###### **Perfil 1: ADMIN/VOLUNTARIO**\n\nEssa rota o usuário vai se cadastrar como admin e vai gerenciar as doações e a lista de necessidades de um CD, pois ao relizar seu cadastro vai se vincular a um Centro de Distribuição.\n\nOs dados enviados são validados antes do processamento e a senha é protegida utilizando a biblioteca **bcrypt**, garantindo que não seja armazenada em formato texto no banco de dados.\n\nApós o cadastro, o administrador poderá realizar autenticação na aplicação conforme nível de acesso atribuído ao seu perfil."
+          },
+          "response": [
+            {
+              "name": "Cadastar Administrador",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"nome\": \"Rafael\",\r\n  \"email\": \"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\",\r\n    \"tipo\": \"ADMIN\",\r\n    \"centro_id\": \"1\" \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 16:45:08 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "118"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"8a-0Q4kixYJhNIL5F2eNI5fpbBPzb0\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "fdc87ceb-d74d-41ab"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6440a392d8dd6c8-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"mensagem\": \"Usuário cadastrado com sucesso\",\n  \"usuario\": {\n    \"id\": 4,\n    \"nome\": \"Rafael\",\n    \"email\": \"rafinha@gmail.com\",\n    \"tipo\": \"ADMIN\",\n    \"centro_id\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar Doador",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "hEywnQVyQ3qWikAxik6MILvWkkI9IKqV7GT1PWLN5X3",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nome\": \"Antonio\",\r\n  \"email\": \"toninho@gmail.com\",\r\n  \"senha\": \"doador123\",\r\n  \"tipo\": \"DOADOR\"\r\n// \"centro_id\": \"1\" quando for ADMIN descomenta, pois vai escolher o CD que vai voluntariar\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "###### **Perfil 2: DOADOR (Cidadão Solidário)**\n\nEssa rota o usuário vai se cadastrar como doador e no campo centro_id: (valor null). Utilizado para consultar a lista de necessidades e registrar intenções de doação.\n\nOs dados enviados são validados antes do processamento e a senha é protegida utilizando a biblioteca **bcrypt**, garantindo que não seja armazenada em formato texto no banco de dados.\n\nApós o cadastro, o doador poderá realizar autenticação na aplicação conforme nível de acesso atribuído ao seu perfil."
+          },
+          "response": [
+            {
+              "name": "Cadastrar Doador",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"nome\": \"Antonio\",\r\n  \"email\": \"toninho@gmail.com\",\r\n  \"senha\": \"doador123\",\r\n  \"tipo\": \"DOADOR\"\r\n// \"centro_id\": \"1\" quando for ADMIN descomenta, pois vai escolher o CD que vai voluntariar\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:09:27 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "120"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"8f-bgvJQqr/35sh1RgBCdj2DrULDKQ\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "a20b0bae-bb8e-47f5"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6442dd7f8cd78b1-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"mensagem\": \"Usuário cadastrado com sucesso\",\n  \"usuario\": {\n    \"id\": 5,\n    \"nome\": \"Antonio\",\n    \"email\": \"toninho@gmail.com\",\n    \"tipo\": \"DOADOR\",\n    \"centro_id\": null\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login Usuário",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "hEywnQVyQ3qWikAxik6MILvWkkI9IKqV7GT1PWLN5X3",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\"\r\n}  ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/login",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            },
+            "description": "Esta rota é responsável por **realizar o login do usuário**.\n\nO sistema verifica se o email existe e compara a senha informada com a senha criptografada utilizando **bcrypt**.\n\nEm caso de sucesso, é gerado um token de autenticação utilizando **jsonwebtoken**, que deverá ser utilizado nas próximas requisições para acessar rotas protegidas."
+          },
+          "response": [
+            {
+              "name": "Login Usuário",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\":\"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\"\r\n}  ",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/login",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 16:53:40 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "220"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"10a-s6KDZEj20IBSmbq4iawRadqr44A\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "de955116-d418-4dad"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64416ba4f44c971-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"usuario\": {\n    \"id\": 4,\n    \"nome\": \"Rafael\",\n    \"email\": \"rafinha@gmail.com\",\n    \"tipo\": \"ADMIN\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28\"\n}"
+            },
+            {
+              "name": "Login Usuário",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"email\": \"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\"\r\n}  ",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/login",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:08:01 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "222"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"10a-YPKi6/QRy49dT6s3rI/7R/IPzxs\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "3d4762f3-4fdb-4a2a"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6442bc02e7a3976-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"usuario\": {\n    \"id\": 4,\n    \"nome\": \"Rafael\",\n    \"email\": \"rafinha@gmail.com\",\n    \"tipo\": \"ADMIN\"\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTc2ODEsImV4cCI6MTc5NjQwNDA4MX0.SzJFGKsfecfL-V0JI_A8qWnzHY94wlIMND8Li393tYk\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buscar Usuarios",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Esta rota é responsável ao admin em **listar todas os usuários cadastrados** na aplicação.\n\nOs dados retornados incluem informações dos usuários:\n\n- ADMIN/VOLUNTÁRIO: nome, email, tipo: ADMIN e centro_id (vínculo com o Centro de Distribuição).\n    \n- DOADOR: nome, email, tipo: DOADOR e centro_id: (valor null) pois não possui vínculo fixo com uma unidade)."
+          },
+          "response": [
+            {
+              "name": "Buscar Usuarios",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:10:13 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "190"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"1cd-mKrT0hvtoBx++YZMdu8oWY4Uh8Y\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "635d649a-f312-474f"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6442efc4bbef009-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"usuarios\": [\n    {\n      \"id\": 1,\n      \"nome\": \"Rafael Raizer\",\n      \"email\": \"rafael@admin.com\",\n      \"tipo\": \"ADMIN\",\n      \"centro_id\": 1\n    },\n    {\n      \"id\": 2,\n      \"nome\": \"Carlos Souza\",\n      \"email\": \"carlos@admin.com\",\n      \"tipo\": \"ADMIN\",\n      \"centro_id\": 2\n    },\n    {\n      \"id\": 4,\n      \"nome\": \"Rafael\",\n      \"email\": \"rafinha@gmail.com\",\n      \"tipo\": \"ADMIN\",\n      \"centro_id\": 1\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Marcia Raizer\",\n      \"email\": \"marcinha@gmail.com\",\n      \"tipo\": \"DOADOR\",\n      \"centro_id\": null\n    },\n    {\n      \"id\": 5,\n      \"nome\": \"Antonio\",\n      \"email\": \"toninho@gmail.com\",\n      \"tipo\": \"DOADOR\",\n      \"centro_id\": null\n    }\n  ],\n  \"rows\": 5\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar Usuarios",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n   \"nome\": \"Rafael\",\r\n  \"email\": \"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\",\r\n  \"tipo\": \"ADMIN\",\r\n  \"centro_id\": 6\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/4",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "usuarios",
+                "4"
+              ]
+            },
+            "description": "Esta rota permite que o administrador gerencie a realocação de voluntários entre diferentes Centros de Distribuição (CDs). Esta operação atualiza integralmente ou parcialmente os dados do usuário no banco de dados.\n\n**Regras de Segurança:** > \\* Requer autenticação via JWT.\n\n- Restrito a usuários com perfil `ADMIN`.\n    \n- Valida a existência do registro antes de processar a persistência."
+          },
+          "response": [
+            {
+              "name": "Atualizar Usuarios",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n   \"nome\": \"Rafael\",\r\n  \"email\": \"rafinha@gmail.com\",\r\n  \"senha\": \"admin123\",\r\n  \"tipo\": \"ADMIN\",\r\n  \"centro_id\": 6\r\n}\r\n",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/4",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "4"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:27:01 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "124"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"95-LSxEITuRBs1XpEe9Ew1Sbzh51ac\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "a55c4a19-cd12-46be"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64447983daeb58e-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"mensagem\": \"Usuário atualizado e vinculado ao centro!\",\n  \"usuario\": {\n    \"id\": 4,\n    \"nome\": \"Rafael\",\n    \"email\": \"rafinha@gmail.com\",\n    \"tipo\": \"ADMIN\",\n    \"centro_id\": 6\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deletar Usuario",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/5",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "usuarios",
+                "5"
+              ]
+            },
+            "description": "Esta rota é responsável ao desligamento de um admin/voluntário ou doador.  \nA exclusão é realizada através do **ID** fornecido como parâmetro de URL. Após a operação ser confirmada no banco de dados, a API retorna o objeto do usuário removido, permitindo a conferência dos dados excluídos.\n\n- **Segurança:** Requer privilégios de `ADMIN`.\n    \n- **Integridade:** Bloqueia a exclusão caso existam registros de doações vinculados ao perfil."
+          },
+          "response": [
+            {
+              "name": "Deletar Usuario",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/5",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "usuarios",
+                    "5"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:17:11 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"3a-oj+md49xYE0ujwvLJT/H4ku13Ls\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "02b5f848-a43e-49e4"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a644393029e405f9-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Usuário e histórico removidos com sucesso!\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recurso Centro de Distribuição",
+      "item": [
+        {
+          "name": "Buscar CD",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjpudWxsLCJpYXQiOjE3NzcxNDA0MTQsImV4cCI6MTc3NzIyNjgxNH0.nolOxnFFU6UNu4xlXl0U6BGjvA7JYHgswht4fFRp6Ks",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "centros-distribuicao"
+              ]
+            },
+            "description": "Esta rota é responsável ao admin em listar os CD locais físicos. Fundamental para que o voluntário saiba onde está alocado e o doador saiba onde entregar.  \nIncluem informações dos CD como:\n\n- centro_nome\n    \n- endereço\n    \n- cidade\n    \n- telefone\n    \n- adiministradores_eesponsaveis\n    \n- total_voluntarios"
+          },
+          "response": [
+            {
+              "name": "Buscar CD",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "centros-distribuicao"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 19:18:12 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "286"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"25c-CVY7K72kixdqaOzdU0rbsKZSDXk\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "11b53449-cdfa-4303"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a644ea77b9c03f01-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 6,\n    \"centro_nome\": \"Escola Prof. Honório Miranda\",\n    \"endereco\": \"Rua São Pedro, 158\",\n    \"cidade\": \"Gaspar\",\n    \"telefone\": \"47 3378-8392\",\n    \"administradores_responsaveis\": \"Rafael\",\n    \"total_voluntarios\": \"1\"\n  },\n  {\n    \"id\": 2,\n    \"centro_nome\": \"Igreja Matriz - Salão Paroquial\",\n    \"endereco\": \"Praça da Matriz, s/n\",\n    \"cidade\": \"Gaspar\",\n    \"telefone\": \"47 9999-0002\",\n    \"administradores_responsaveis\": \"Carlos Souza\",\n    \"total_voluntarios\": \"1\"\n  },\n  {\n    \"id\": 1,\n    \"centro_nome\": \"Ginásio Municipal Central\",\n    \"endereco\": \"Rua das Flores, 123\",\n    \"cidade\": \"Gaspar\",\n    \"telefone\": \"47 9999-0001\",\n    \"administradores_responsaveis\": \"Rafael Raizer\",\n    \"total_voluntarios\": \"1\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar CD",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"nome\": \"Escola Prof. Honório Miranda\",\r\n        \"endereco\": \"Rua São Pedro, 158\",\r\n        \"cidade\": \"Gaspar\",\r\n        \"telefone\": \"47 3378-8392\",\r\n        \"responsavel\": \"Rafael\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "centros-distribuicao"
+              ]
+            },
+            "description": "Esta rota o admin. é responsável por cadastar um novo CD.\n\nAdicionamos o `authMiddleware` para validar o token e o `adminOnly` (opcional, ou a lógica dentro do controller) para garantir o nível de acesso."
+          },
+          "response": [
+            {
+              "name": "Cadastrar CD",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"nome\": \"Escola Prof. Honório Miranda\",\r\n        \"endereco\": \"Rua São Pedro, 158\",\r\n        \"cidade\": \"Gaspar\",\r\n        \"telefone\": \"47 3378-8392\",\r\n        \"responsavel\": \"Rafael\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "centros-distribuicao"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:26:11 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "161"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"bb-pXz0F8XqfNRgsuVnZTIk5d/XmfY\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "7408430f-ce0f-48d0"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6444661890fcbf8-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 6,\n  \"nome\": \"Escola Prof. Honório Miranda\",\n  \"endereco\": \"Rua São Pedro, 158\",\n  \"cidade\": \"Gaspar\",\n  \"telefone\": \"47 3378-8392\",\n  \"responsavel\": \"Rafael\",\n  \"created_at\": \"2026-12-03T17:26:11.844Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recursos Categorias",
+      "item": [
+        {
+          "name": "Buscar Categorias",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/categorias",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "description": "Esta rota é responsável ao admin em listar por categorias as doações que chegam ao CD. Adicionamos o `authMiddleware` para validar o token) para garantir o nível de acesso.\n\nIncluem informações a categorias como:\n\n- nome"
+          },
+          "response": [
+            {
+              "name": "Buscar Categorias",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend.onrender.com/categorias",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "categorias"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Sun, 26 Apr 2026 02:18:25 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "112"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"a4-EOBvZhUNd2sVzs7r84pvlgCHipQ\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "4e28e193-4e21-4263"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "9f2218c478bd5001-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"categorias\": [\n        {\n            \"id\": 1,\n            \"nome\": \"Pets\"\n        },\n        {\n            \"id\": 2,\n            \"nome\": \"Limpeza\"\n        },\n        {\n            \"id\": 3,\n            \"nome\": \"Cama e Banho\"\n        },\n        {\n            \"id\": 4,\n            \"nome\": \"Infantil\"\n        },\n        {\n            \"id\": 5,\n            \"nome\": \"Alimentação\"\n        }\n    ],\n    \"rows\": 5\n}"
+            },
+            {
+              "name": "Buscar Categorias",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/categorias",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "categorias"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:29:39 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "85"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"71-JprbkIXVElgPHnW44UDGZkF3wsM\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "49dab3be-c457-433a"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6444b730de9d6d9-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"categorias\": [\n    {\n      \"id\": 1,\n      \"nome\": \"Alimentos\"\n    },\n    {\n      \"id\": 2,\n      \"nome\": \"Higiene Pessoal\"\n    },\n    {\n      \"id\": 3,\n      \"nome\": \"Limpeza\"\n    }\n  ],\n  \"rows\": 3\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recurso Lista de Necessidades",
+      "item": [
+        {
+          "name": "Buscar Lista Necessidades",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "lista-necessidades"
+              ]
+            },
+            "description": "Esta é a rota principal do ecossistema. Ela fornece uma visão consolidada e em tempo real de todas as demandas urgentes. Através de uma **query complexa com múltiplos JOINs**, o backend cruza dados de necessidades, centros de distribuição, categorias e voluntários designados. Permiti que público e os doadores visualizem a carência de cada item, o local exato de entrega e o progresso de cada campanha através de uma barra de porcentagem.  \n  \n**Informações detalhadas no retorno:**\n\n- **Gestão de Estoque:** Exibe `quantidade_atual` vs `quantidade_objetivo`.\n    \n- **Cálculo Inteligente:** Retorna a `porcentagem_concluida` (calculada via SQL) para facilitar a criação de barras de progresso no Front-End.\n    \n- **Logística Local:** Informa o nome do **Centro de Distribuição (CD)** e o endereço completo.\n    \n- **Equipe Responsável:** Lista os nomes dos administradores/voluntários alocados naquele local através da função `STRING_AGG`, garantindo que o doador saiba quem procurar.\n    \n- **Classificação de Urgência:** Define a `prioridade` (CRÍTICA, ALTA, MÉDIA, BAIXA) e o `status` do item."
+          },
+          "response": [
+            {
+              "name": "Buscar Lista Necessidades",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:33:02 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "459"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"6f5-/z2DgAoz87DKJ+o5BBKqUgtphhs\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "1f5ed7c0-f67f-4f85"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64607dade850a13-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"necessidade_id\": 2,\n    \"centro_distribuicao_nome\": \"Igreja Matriz - Salão Paroquial\",\n    \"categorias\": \"Higiene Pessoal\",\n    \"item_nome\": \"Kits de Higiene\",\n    \"quantidade_atual\": 30,\n    \"quantidade_objetivo\": 200,\n    \"status\": \"ATIVO\",\n    \"porcentagem_concluida\": \"15.00\",\n    \"prioridade\": \"CRITICA\",\n    \"administradores_responsaveis\": \"Carlos Souza\"\n  },\n  {\n    \"necessidade_id\": 3,\n    \"centro_distribuicao_nome\": \"Ginásio Municipal Central\",\n    \"categorias\": \"Limpeza\",\n    \"item_nome\": \"Sabão em Pó\",\n    \"quantidade_atual\": 10,\n    \"quantidade_objetivo\": 50,\n    \"status\": \"ATIVO\",\n    \"porcentagem_concluida\": \"20.00\",\n    \"prioridade\": \"ALTA\",\n    \"administradores_responsaveis\": \"Rafael Raizer\"\n  },\n  {\n    \"necessidade_id\": 5,\n    \"centro_distribuicao_nome\": \"Escola Prof. Honório Miranda\",\n    \"categorias\": \"Infantil\",\n    \"item_nome\": \"Fraldas\",\n    \"quantidade_atual\": 60,\n    \"quantidade_objetivo\": 100,\n    \"status\": \"ATIVO\",\n    \"porcentagem_concluida\": \"60.00\",\n    \"prioridade\": \"MEDIA\",\n    \"administradores_responsaveis\": \"Rafael\"\n  },\n  {\n    \"necessidade_id\": 6,\n    \"centro_distribuicao_nome\": \"Igreja Matriz - Salão Paroquial\",\n    \"categorias\": \"Alimentos\",\n    \"item_nome\": \"Cestas Básicas\",\n    \"quantidade_atual\": 40,\n    \"quantidade_objetivo\": 70,\n    \"status\": \"ATIVO\",\n    \"porcentagem_concluida\": \"57.14\",\n    \"prioridade\": \"BAIXA\",\n    \"administradores_responsaveis\": \"Carlos Souza\"\n  },\n  {\n    \"necessidade_id\": 7,\n    \"centro_distribuicao_nome\": \"Escola Prof. Honório Miranda\",\n    \"categorias\": \"Infantil\",\n    \"item_nome\": \"Brinquedos\",\n    \"quantidade_atual\": 10,\n    \"quantidade_objetivo\": 10,\n    \"status\": \"CONCLUIDO\",\n    \"porcentagem_concluida\": \"100.00\",\n    \"prioridade\": \"BAIXA\",\n    \"administradores_responsaveis\": \"Rafael\"\n  },\n  {\n    \"necessidade_id\": 1,\n    \"centro_distribuicao_nome\": \"Ginásio Municipal Central\",\n    \"categorias\": \"Alimentos\",\n    \"item_nome\": \"Cestas Básicas\",\n    \"quantidade_atual\": 100,\n    \"quantidade_objetivo\": 100,\n    \"status\": \"CONCLUIDO\",\n    \"porcentagem_concluida\": \"100.00\",\n    \"prioridade\": \"BAIXA\",\n    \"administradores_responsaveis\": \"Rafael Raizer\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar Lista Necessidades",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n     \"item_nome\": \"Fraldas\",\r\n     \"quantidade_objetivo\": 100,\r\n     \"quantidade_atual\": 70, \r\n     \"centro_id\": 6,     \r\n     \"categoria_nome\": \"Infantil\", \r\n     \"status\": \"ATIVO\",\r\n     \"prioridade\": \"MEDIA\" \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "lista-necessidades"
+              ]
+            },
+            "description": "Esta rota o admin. é responsável por cadastar um nova lista de necessidades, seja vinda pelo registro do doador ou se levar ao CD sem se cadastrar.\n\n- **Lógica:** Se a `categoria_nome` não existir, o sistema a cria automaticamente.\n    \n\nAdicionamos o `authMiddleware` para validar o token e o `adminOnly` (opcional, ou a lógica dentro do controller) para garantir o nível de acesso."
+          },
+          "response": [
+            {
+              "name": "Cadastrar Lista Necessidades",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n     \"item_nome\": \"Fraldas\",\r\n     \"quantidade_objetivo\": 100,\r\n     \"quantidade_atual\": 60, \r\n     \"centro_id\": 1,     \r\n     \"categoria_nome\": \"Infantil\", \r\n     \"status\": \"ATIVO\",\r\n     \"prioridade\": \"MEDIA\" \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 18:26:40 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "182"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"f4-BUgY3SXrT8Qbi2oBM3prEoBwsJg\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "d2d80f45-589b-40a1"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6449e9a0bd9b268-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Necessidade registrada com sucesso!\",\n  \"item\": {\n    \"id\": 5,\n    \"centro_id\": 1,\n    \"categoria_id\": 4,\n    \"item_nome\": \"Fraldas\",\n    \"quantidade_objetivo\": 100,\n    \"quantidade_atual\": 60,\n    \"prioridade\": \"MEDIA\",\n    \"status\": \"ATIVO\",\n    \"updated_at\": \"2026-12-03T18:26:40.228Z\"\n  }\n}"
+            },
+            {
+              "name": "Cadastrar Lista Necessidades",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n     \"item_nome\": \"Fraldas\",\r\n     \"quantidade_objetivo\": 100,\r\n     \"quantidade_atual\": 70, \r\n     \"centro_id\": 6,     \r\n     \"categoria_nome\": \"Infantil\", \r\n     \"status\": \"ATIVO\",\r\n     \"prioridade\": \"MEDIA\" \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 21:26:58 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "180"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"f4-EfGmRIDGAsnnmpmhx9Xj80zMDVs\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "05968324-3448-47e3"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645a712bab5eba4-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Necessidade registrada com sucesso!\",\n  \"item\": {\n    \"id\": 6,\n    \"centro_id\": 6,\n    \"categoria_id\": 4,\n    \"item_nome\": \"Fraldas\",\n    \"quantidade_objetivo\": 100,\n    \"quantidade_atual\": 70,\n    \"prioridade\": \"MEDIA\",\n    \"status\": \"ATIVO\",\n    \"updated_at\": \"2026-12-03T21:26:58.097Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar Lista Necessidades",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "    {\r\n      \"item_nome\": \"Cestas Básicas\",\r\n     \"quantidade_objetivo\": 70,\r\n     \"quantidade_atual\": 40, \r\n     \"centro_id\": 2, \r\n     \"categoria_nome\": \"Alimentos\", \r\n     \"prioridade\": \"BAIXA\",         \r\n     \"status\":\"ATIVO\"        \r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "lista-necessidades",
+                "6"
+              ]
+            },
+            "description": "Esta rota permite que o Administrador valide a entrada física de itens no Centro de Distribuição. Atualizando o status para `ENTREGUE na rota registro-doacoes.` o sistema incrementa automaticamente a `quantidade_atual` na lista de necessidades, consolidando o estoque e atualizando o dashboard em tempo real.\n\nAdicionamos o `authMiddleware` para validar o token e o `adminOnly` (opcional, ou a lógica dentro do controller) para garantir o nível de acesso."
+          },
+          "response": [
+            {
+              "name": "Atualizar Lista Necessidades",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "    {\r\n      \"item_nome\": \"Fraldas\",\r\n     \"quantidade_objetivo\": 100,\r\n     \"quantidade_atual\": 60, \r\n     \"centro_id\": 6, \r\n     \"categoria_nome\": \"Infantil\", \r\n     \"prioridade\": \"MEDIA\",         \r\n     \"status\":\"ATIVO\"        \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/5",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades",
+                    "5"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 20:34:51 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "148"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"bb-oZlRAIwlwavmeELSo/9o4FRqp6s\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "e46adbd3-a4d4-4966"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6455abe0a18de70-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"centro_id\": 6,\n  \"categoria_id\": 4,\n  \"item_nome\": \"Fraldas\",\n  \"quantidade_objetivo\": 100,\n  \"quantidade_atual\": 60,\n  \"prioridade\": \"MEDIA\",\n  \"status\": \"ATIVO\",\n  \"updated_at\": \"2026-12-03T20:34:51.608Z\"\n}"
+            },
+            {
+              "name": "Atualizar Lista Necessidades",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "    {\r\n      \"item_nome\": \"Fraldas\",\r\n     \"quantidade_objetivo\": 100,\r\n     \"quantidade_atual\": 70, \r\n     \"centro_id\": 6, \r\n     \"categoria_nome\": \"Infantil\", \r\n     \"prioridade\": \"MEDIA\",         \r\n     \"status\":\"ATIVO\"        \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades",
+                    "6"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:16:52 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "143"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"bb-eprjZ0wAcmza4lqxrW2fF4Vx6mY\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "fa397a39-6ac1-4358"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645f02eee0c92dc-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 6,\n  \"centro_id\": 6,\n  \"categoria_id\": 4,\n  \"item_nome\": \"Fraldas\",\n  \"quantidade_objetivo\": 100,\n  \"quantidade_atual\": 70,\n  \"prioridade\": \"MEDIA\",\n  \"status\": \"ATIVO\",\n  \"updated_at\": \"2026-12-03T22:16:52.422Z\"\n}"
+            },
+            {
+              "name": "Atualizar Lista Necessidades",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "    {\r\n      \"item_nome\": \"Cestas Básicas\",\r\n     \"quantidade_objetivo\": 100,\r\n     \"quantidade_atual\": 100, \r\n     \"centro_id\": 1, \r\n     \"categoria_nome\": \"Alimentos\", \r\n     \"prioridade\": \"BAIXA\",         \r\n     \"status\":\"ATIVO\"        \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades",
+                    "6"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:18:50 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "157"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"c8-hNe48sjIecZhftEQTwZji20T/eI\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "bbb26040-ded4-47ef"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645f30e98e1d90d-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 6,\n  \"centro_id\": 1,\n  \"categoria_id\": 1,\n  \"item_nome\": \"Cestas Básicas\",\n  \"quantidade_objetivo\": 100,\n  \"quantidade_atual\": 100,\n  \"prioridade\": \"BAIXA\",\n  \"status\": \"CONCLUIDO\",\n  \"updated_at\": \"2026-12-03T22:18:50.747Z\"\n}"
+            },
+            {
+              "name": "Atualizar Lista Necessidades",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "    {\r\n      \"item_nome\": \"Brinquedos\",\r\n     \"quantidade_objetivo\": 10,\r\n     \"quantidade_atual\": 10, \r\n     \"centro_id\": 6, \r\n     \"categoria_nome\": \"Infantil\", \r\n     \"prioridade\": \"BAIXA\",         \r\n     \"status\":\"CONCLUIDO\"        \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/7",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades",
+                    "7"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:29:37 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "149"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"c1-COJz+0MeXtinbDJDhHgLZgQyJqE\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "8c9cddeb-961d-4ea2"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64602d94edf74b9-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 7,\n  \"centro_id\": 6,\n  \"categoria_id\": 4,\n  \"item_nome\": \"Brinquedos\",\n  \"quantidade_objetivo\": 10,\n  \"quantidade_atual\": 10,\n  \"prioridade\": \"BAIXA\",\n  \"status\": \"CONCLUIDO\",\n  \"updated_at\": \"2026-12-03T22:29:37.311Z\"\n}"
+            },
+            {
+              "name": "Atualizar Lista Necessidades",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "    {\r\n      \"item_nome\": \"Cestas Básicas\",\r\n     \"quantidade_objetivo\": 70,\r\n     \"quantidade_atual\": 40, \r\n     \"centro_id\": 2, \r\n     \"categoria_nome\": \"Alimentos\", \r\n     \"prioridade\": \"BAIXA\",         \r\n     \"status\":\"ATIVO\"        \r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades",
+                    "6"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:32:17 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "158"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"c2-ZYOnEyw3g9Fnc/OXi46xCLe59sA\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "007d1735-30f6-47ec"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64606c41dc83f0b-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 6,\n  \"centro_id\": 2,\n  \"categoria_id\": 1,\n  \"item_nome\": \"Cestas Básicas\",\n  \"quantidade_objetivo\": 70,\n  \"quantidade_atual\": 40,\n  \"prioridade\": \"BAIXA\",\n  \"status\": \"ATIVO\",\n  \"updated_at\": \"2026-12-03T22:32:17.896Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Deletar Lista Necessidades",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/1",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "lista-necessidades",
+                "1"
+              ]
+            },
+            "description": "Esta rota é acionada quando o objetivo de arrecadação de um item é atingido ou quando a demanda não é mais necessária. Em vez de uma exclusão física (hard delete), o sistema realiza uma **exclusão lógica (soft delete)** para preservação do histórico de auditoria.\n\n**Funcionamento:**\n\n1\\. A exclusão é realizada através do `id` fornecido como parâmetro de URL.\n\n2\\. O servidor valida se o registro existe.\n\n3\\. O status do item é alterado de **\"ATIVO\"** para **\"CONCLUIDO\"**.\n\n**Segurança:** \\* **Privilégios:** Requer autenticação com perfil **ADMIN**.\n\n- **Validação:** O middleware verifica o token JWT e o nível de acesso antes de processar a alteração."
+          },
+          "response": [
+            {
+              "name": "Deletar Lista Necessidades",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend.onrender.com/lista-necessidades/5",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "lista-necessidades",
+                    "5"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "Text",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Sun, 26 Apr 2026 11:26:22 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "48"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"2f-AleZV08X7cj7l2niWY0OGSPz5LY\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "0d5f7622-d05a-4a87"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "9f253b6b7ff9432f-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"message\": \"Necessidade removida com sucesso!\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Recurso Lista de Doações",
+      "item": [
+        {
+          "name": "Buscar Doações",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "registro-doacoes"
+              ]
+            },
+            "description": "Esta rota fornece ao Administrador do CD uma visão em tempo real de todas as intenções de doação que ainda não foram entregues fisicamente. Ela funciona como uma ferramenta de logística para preparar o recebimento de cargas e organizar o estoque.\n\n**Regra de Negócio (O Fluxo do \"Xeque-Mate\"):**\n\n1. **Triagem:** O Admin visualiza o que está por vir (Itens da lista oficial ou itens avulsos como \"Cestas Básicas\").\n    \n2. **Recebimento:** Assim que o doador chega ao CD, o Admin utiliza o ID deste registro para dar o \"baixa\" (`PUT`).\n    \n3. **Atualização Automática:** Ao marcar como **ENTREGUE**, o sistema automaticamente soma a quantidade ao estoque da `Lista de Necessidades` (se houver vínculo) e retira este item da fila de pendentes, mantendo o dashboard limpo e focado apenas no que falta chegar.\n    \n\n**Segurança:**\n\n- **Filtro:** Retorna apenas registros com `status = 'PENDENTE'`.\n    \n- **Acesso:** Protegido por `authMiddleware`. Requer Token JWT válido de perfil **ADMIN**.\n    \n\n---\n\n### 🔍 Estrutura do Retorno (Query Complexa)\n\nA consulta realiza um `LEFT JOIN` inteligente para garantir que nenhuma doação seja perdida, mesmo que o doador esteja trazendo algo que não foi solicitado previamente."
+          },
+          "response": [
+            {
+              "name": "Buscar Doações",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "text"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:49:25 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "175"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"136-ViBGOqjsVtlHcdesIX64B31/aMw\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "7aef5b92-d033-4dce"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6446869bae0c953-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"registro_id\": 3,\n    \"doador\": \"Marcia Raizer\",\n    \"item_doado\": \"Fraldas\",\n    \"quantidade_doada\": 60,\n    \"data_intencao\": \"2026-12-03T17:48:25.478Z\",\n    \"status\": \"PENDENTE\"\n  },\n  {\n    \"registro_id\": 1,\n    \"doador\": \"Marcia Raizer\",\n    \"item_doado\": \"Cestas Básicas\",\n    \"quantidade_doada\": 5,\n    \"data_intencao\": \"2026-12-03T16:11:24.352Z\",\n    \"status\": \"PENDENTE\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Cadastrar Doações",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n// \"necessidade_id\": \"\", Descomenta se for doar para o CD que tiver o campo categorias\r\n  \"usuario_id\": 3,\r\n  \"item_avulso_nome\": \"brinquedos\",\r\n  \"quantidade_doada\": 10\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "registro-doacoes"
+              ]
+            },
+            "description": "Esta rota permite que o doador registre o que pretende entregar em um Centro de Distribuição (CD). O sistema é flexível para aceitar tanto itens que foram solicitados oficialmente quanto doações de oportunidade.\n\n- **Status Inicial:** Sempre `PENDENTE`. O item só impacta o estoque real após a conferência física do administrador.\n    \n- **Flexibilidade de Itens:** \\* **Doação Direcionada:** Quando o doador escolhe um item que já existe no Dashboard de Necessidades.\n    \n    - **Doação Espontânea (Item Avulso):** Quando o doador deseja entregar algo que não foi solicitado no momento (ex: Cobertores, Brinquedos).\n        \n\n- **Para itens da Lista:** Preencha o `necessidade_id` com o ID visualizado no Dashboard e deixe o `item_avulso_nome` como `null` ou remova-o.\n    \n- **Para itens Novos/Diferentes:** Deixe o campo `\"necessidade_id\": null` e descreva obrigatoriamente o produto no campo `item_avulso_nome`"
+          },
+          "response": [
+            {
+              "name": "Cadastrar Doações",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n// \"necessidade_id\": \"\", Descomenta se for doar para o CD que tiver o campo categorias\r\n  \"usuario_id\": 3,\r\n  \"item_avulso_nome\": \"Fraldas\",\r\n  \"quantidade_doada\": 60\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:48:25 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "134"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"9f-a0IP1pOBegyLLBhzVK4s9+59tNg\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "be1af4c2-9f81-4bdc"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64466f10a196a8a-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 3,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"Fraldas\",\n  \"quantidade_doada\": 60,\n  \"status\": \"PENDENTE\",\n  \"data_intencao\": \"2026-12-03T17:48:25.478Z\"\n}"
+            },
+            {
+              "name": "Cadastrar Doações",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n// \"necessidade_id\": \"\", Descomenta se for doar para o CD que tiver o campo categorias\r\n  \"usuario_id\": 3,\r\n  \"item_avulso_nome\": \"Fraldas\",\r\n  \"quantidade_doada\": 10\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 20:59:52 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "132"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"9f-MM3TBP2Xs6Amk4af0r9VOs2baQY\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "54ab913a-eaae-47ab"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a6457f635e002d11-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 9,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"Fraldas\",\n  \"quantidade_doada\": 10,\n  \"status\": \"PENDENTE\",\n  \"data_intencao\": \"2026-12-03T20:59:52.536Z\"\n}"
+            },
+            {
+              "name": "Cadastrar Doações",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n// \"necessidade_id\": \"\", Descomenta se for doar para o CD que tiver o campo categorias\r\n  \"usuario_id\": 3,\r\n  \"item_avulso_nome\": \"brinquedos\",\r\n  \"quantidade_doada\": 10\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 21:43:33 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "135"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"a3-ao/g07S+zytrqDp5HlHyR8nu1xo\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "27d68a9f-a1cd-4e7e"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645bf5d1ee61fee-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 13,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"brinquedos\",\n  \"quantidade_doada\": 10,\n  \"status\": \"PENDENTE\",\n  \"data_intencao\": \"2026-12-03T21:43:32.964Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Atualizar Doações",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NCwidGlwbyI6IkFETUlOIiwiY2VudHJvX2lkIjoxLCJpYXQiOjE3OTYzMTY4MjAsImV4cCI6MTc5NjQwMzIyMH0.KrzUTBwLXljn-ss-u57gji21d9FH5F9jacR5HfQlL28",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"status\": \"ENTREGUE\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/12",
+              "protocol": "https",
+              "host": [
+                "conecta-ajuda-backend-qw7b",
+                "onrender",
+                "com"
+              ],
+              "path": [
+                "registro-doacoes",
+                "12"
+              ]
+            },
+            "description": "**Acesso:** Restrito ao **ADMIN**. É o ponto de controle final (\"Xeque-Mate\") do fluxo de doação.\n\n- **Regra de Negócio:** O status deve ser alterado para `ENTREGUE` exclusivamente no momento do recebimento físico do item no Centro de Distribuição (CD).\n    \n- **Lógica de Execução:**\n    \n    1. **Sincronização de Estoque:** O sistema soma automaticamente a `quantidade_doada` ao saldo da `quantidade_atual` na tabela de **Necessidades**.\n        \n    2. **Arquivamento Logístico:** O registro é movido do fluxo de \"Doações Pendentes/Em Trânsito\" para o histórico de estoque confirmado, garantindo que o dashboard reflita apenas o que ainda falta ser arrecadado."
+          },
+          "response": [
+            {
+              "name": "Atualizar Doações",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENTREGUE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/1",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 17:58:50 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "122"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"96-Q3E/CRvpHQdxqaN9AXroK7YSFSs\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "d1fdfd64-c883-4038"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a644763358635764-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"usuario_id\": 3,\n  \"necessidade_id\": 1,\n  \"item_avulso_nome\": null,\n  \"quantidade_doada\": 5,\n  \"status\": \"ENTREGUE\",\n  \"data_intencao\": \"2026-12-03T16:11:24.352Z\"\n}"
+            },
+            {
+              "name": "Atualizar Doações",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENTREGUE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/3",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes",
+                    "3"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 18:01:11 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "132"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"9f-5IjeKTaYbrvPtYDzZWQOoN7aVD0\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "b7098552-480c-40da"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a64479a2cbd724ad-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 3,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"Fraldas\",\n  \"quantidade_doada\": 60,\n  \"status\": \"ENTREGUE\",\n  \"data_intencao\": \"2026-12-03T17:48:25.478Z\"\n}"
+            },
+            {
+              "name": "Atualizar Doações",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENTREGUE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/9",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes",
+                    "9"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:02:13 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "130"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"9f-jB8VKA68eNcyVTxRRxGFOn4RMLY\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "38b873f0-1c1c-4f88"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645dab59b5a0fb9-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 9,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"Fraldas\",\n  \"quantidade_doada\": 10,\n  \"status\": \"ENTREGUE\",\n  \"data_intencao\": \"2026-12-03T20:59:52.536Z\"\n}"
+            },
+            {
+              "name": "Atualizar Doações",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENTREGUE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/13",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes",
+                    "13"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:03:11 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "135"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"a3-j8ZVx9yYz8VlH5ohUHkXesxPJHY\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "ad1aa775-5c66-4d3f"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645dc226cd4d658-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 13,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"brinquedos\",\n  \"quantidade_doada\": 10,\n  \"status\": \"ENTREGUE\",\n  \"data_intencao\": \"2026-12-03T21:43:32.964Z\"\n}"
+            },
+            {
+              "name": "Atualizar Doações",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENTREGUE\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/12",
+                  "protocol": "https",
+                  "host": [
+                    "conecta-ajuda-backend-qw7b",
+                    "onrender",
+                    "com"
+                  ],
+                  "path": [
+                    "registro-doacoes",
+                    "12"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Date",
+                  "value": "Thu, 03 Dec 2026 22:03:42 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "131"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "access-control-allow-origin",
+                  "value": "*"
+                },
+                {
+                  "key": "Content-Encoding",
+                  "value": "br"
+                },
+                {
+                  "key": "etag",
+                  "value": "W/\"a0-vVv3QhW8GEuFfwrKXO6oGV/XrQA\""
+                },
+                {
+                  "key": "rndr-id",
+                  "value": "e37383f2-669f-4ee9"
+                },
+                {
+                  "key": "Server",
+                  "value": "cloudflare"
+                },
+                {
+                  "key": "vary",
+                  "value": "Accept-Encoding"
+                },
+                {
+                  "key": "x-powered-by",
+                  "value": "Express"
+                },
+                {
+                  "key": "x-render-origin-server",
+                  "value": "Render"
+                },
+                {
+                  "key": "cf-cache-status",
+                  "value": "DYNAMIC"
+                },
+                {
+                  "key": "CF-RAY",
+                  "value": "a645dce13f86a130-IAD"
+                },
+                {
+                  "key": "alt-svc",
+                  "value": "h3=\":443\"; ma=86400"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 12,\n  \"usuario_id\": 3,\n  \"necessidade_id\": null,\n  \"item_avulso_nome\": \"Fraldas\",\n  \"quantidade_doada\": 10,\n  \"status\": \"ENTREGUE\",\n  \"data_intencao\": \"2026-12-03T21:42:11.369Z\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
