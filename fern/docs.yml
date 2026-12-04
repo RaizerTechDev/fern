@@ -52,6 +52,9 @@ navigation:
     - page: Try the API with Postman
       path: ./pages/guides/using-postman-collection.mdx
       slug: using-postman-collection
+    - page: Painel de Testes
+      path: ./pages/guides/painel-de-testes.mdx
+      slug: painel-de-testes
 - tab: changelog
   layout:
   - changelog: docs/changelog
