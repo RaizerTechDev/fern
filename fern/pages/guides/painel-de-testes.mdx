@@ -1,0 +1,488 @@
+---
+title: "Painel de Testes"
+subtitle: "Todos os endpoints da API Conecta Ajuda com método, URL, autenticação, corpo da requisição e resposta de exemplo."
+---
+
+## Recurso de Autenticação e Usuários
+
+### POST — Cadastrar Administrador
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
+
+Perfil ADMIN/VOLUNTARIO. O usuário se cadastra como admin e se vincula a um Centro de Distribuição. A senha é protegida com bcrypt.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "nome": "Rafael",
+  "email": "rafinha@gmail.com",
+  "senha": "admin123",
+  "tipo": "ADMIN",
+  "centro_id": "1"
+}
+```
+
+**Resposta 201:**
+
+```json
+{
+  "mensagem": "Usuário cadastrado com sucesso",
+  "usuario": {
+    "id": 4,
+    "nome": "Rafael",
+    "email": "rafinha@gmail.com",
+    "tipo": "ADMIN",
+    "centro_id": 1
+  }
+}
+```
+
+---
+
+### POST — Cadastrar Doador
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
+
+Perfil DOADOR (Cidadão Solidário). `centro_id` fica null. Utilizado para consultar a lista de necessidades e registrar intenções de doação.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "nome": "Antonio",
+  "email": "toninho@gmail.com",
+  "senha": "doador123",
+  "tipo": "DOADOR"
+}
+```
+
+**Resposta 201:**
+
+```json
+{
+  "mensagem": "Usuário cadastrado com sucesso",
+  "usuario": {
+    "id": 5,
+    "nome": "Antonio",
+    "email": "toninho@gmail.com",
+    "tipo": "DOADOR",
+    "centro_id": null
+  }
+}
+```
+
+---
+
+### POST — Login Usuário
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/login`
+
+Autentica o usuário verificando email e senha com bcrypt. Retorna um token JWT para uso nas rotas protegidas.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "email": "rafinha@gmail.com",
+  "senha": "admin123"
+}
+```
+
+**Resposta 200:**
+
+```json
+{
+  "usuario": {
+    "id": 4,
+    "nome": "Rafael",
+    "email": "rafinha@gmail.com",
+    "tipo": "ADMIN"
+  },
+  "token": "{{json_web_token}}"
+}
+```
+
+---
+
+### GET — Buscar Usuários
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
+
+Lista todos os usuários cadastrados. ADMIN/VOLUNTÁRIO retorna com `centro_id`; DOADOR retorna com `centro_id` null.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Resposta 200:**
+
+```json
+{
+  "usuarios": [
+    { "id": 1, "nome": "Rafael Raizer", "email": "rafael@admin.com", "tipo": "ADMIN", "centro_id": 1 },
+    { "id": 2, "nome": "Carlos Souza", "email": "carlos@admin.com", "tipo": "ADMIN", "centro_id": 2 },
+    { "id": 4, "nome": "Rafael", "email": "rafinha@gmail.com", "tipo": "ADMIN", "centro_id": 1 },
+    { "id": 3, "nome": "Marcia Raizer", "email": "marcinha@gmail.com", "tipo": "DOADOR", "centro_id": null },
+    { "id": 5, "nome": "Antonio", "email": "toninho@gmail.com", "tipo": "DOADOR", "centro_id": null }
+  ],
+  "rows": 5
+}
+```
+
+---
+
+### PUT — Atualizar Usuário
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/4`
+
+Permite ao administrador realocar voluntários entre CDs. Requer JWT. Restrito a ADMIN.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "nome": "Rafael",
+  "email": "rafinha@gmail.com",
+  "senha": "admin123",
+  "tipo": "ADMIN",
+  "centro_id": 6
+}
+```
+
+**Resposta 200:**
+
+```json
+{
+  "mensagem": "Usuário atualizado e vinculado ao centro!",
+  "usuario": {
+    "id": 4,
+    "nome": "Rafael",
+    "email": "rafinha@gmail.com",
+    "tipo": "ADMIN",
+    "centro_id": 6
+  }
+}
+```
+
+---
+
+### DELETE — Deletar Usuário
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/5`
+
+Remove um usuário pelo ID. Requer privilégios de ADMIN. Bloqueia a exclusão se houver registros de doações vinculados.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Resposta 200:**
+
+```json
+{
+  "message": "Usuário e histórico removidos com sucesso!"
+}
+```
+
+---
+
+## Recurso Centro de Distribuição
+
+### GET — Buscar Centros de Distribuição
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao`
+
+Lista os CDs com `centro_nome`, endereço, cidade, telefone, `administradores_responsaveis` e `total_voluntarios`.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Resposta 200:**
+
+```json
+[
+  { "id": 6, "centro_nome": "Escola Prof. Honório Miranda", "endereco": "Rua São Pedro, 158", "cidade": "Gaspar", "telefone": "47 3378-8392", "administradores_responsaveis": "Rafael", "total_voluntarios": "1" },
+  { "id": 2, "centro_nome": "Igreja Matriz - Salão Paroquial", "endereco": "Praça da Matriz, s/n", "cidade": "Gaspar", "telefone": "47 9999-0002", "administradores_responsaveis": "Carlos Souza", "total_voluntarios": "1" },
+  { "id": 1, "centro_nome": "Ginásio Municipal Central", "endereco": "Rua das Flores, 123", "cidade": "Gaspar", "telefone": "47 9999-0001", "administradores_responsaveis": "Rafael Raizer", "total_voluntarios": "1" }
+]
+```
+
+---
+
+### POST — Cadastrar Centro de Distribuição
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao`
+
+Cria um novo CD. Restrito a ADMIN. Usa `authMiddleware` para validar o token.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "nome": "Escola Prof. Honório Miranda",
+  "endereco": "Rua São Pedro, 158",
+  "cidade": "Gaspar",
+  "telefone": "47 3378-8392",
+  "responsavel": "Rafael"
+}
+```
+
+**Resposta 201:**
+
+```json
+{
+  "id": 6,
+  "nome": "Escola Prof. Honório Miranda",
+  "endereco": "Rua São Pedro, 158",
+  "cidade": "Gaspar",
+  "telefone": "47 3378-8392",
+  "responsavel": "Rafael",
+  "created_at": "2026-12-03T17:26:11.844Z"
+}
+```
+
+---
+
+## Recursos Categorias
+
+### GET — Buscar Categorias
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/categorias`
+
+Lista todas as categorias de itens disponíveis para classificação das doações.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Resposta 200:**
+
+```json
+{
+  "categorias": [
+    { "id": 1, "nome": "Pets" },
+    { "id": 2, "nome": "Limpeza" },
+    { "id": 3, "nome": "Cama e Banho" },
+    { "id": 4, "nome": "Infantil" },
+    { "id": 5, "nome": "Alimentação" }
+  ],
+  "rows": 5
+}
+```
+
+---
+
+## Recurso Lista de Necessidades
+
+### GET — Buscar Lista de Necessidades
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades`
+
+Rota principal do ecossistema. Retorna visão consolidada com `quantidade_atual` vs `quantidade_objetivo`, `porcentagem_concluida`, nome do CD, administradores responsáveis e prioridade (CRÍTICA, ALTA, MÉDIA, BAIXA). Acesso público.
+
+**Autenticação:** Bearer Token (opcional)
+
+**Resposta 200:**
+
+```json
+[
+  { "necessidade_id": 2, "centro_distribuicao_nome": "Igreja Matriz - Salão Paroquial", "categorias": "Higiene Pessoal", "item_nome": "Kits de Higiene", "quantidade_atual": 30, "quantidade_objetivo": 200, "status": "ATIVO", "porcentagem_concluida": "15.00", "prioridade": "CRITICA", "administradores_responsaveis": "Carlos Souza" },
+  { "necessidade_id": 3, "centro_distribuicao_nome": "Ginásio Municipal Central", "categorias": "Limpeza", "item_nome": "Sabão em Pó", "quantidade_atual": 10, "quantidade_objetivo": 50, "status": "ATIVO", "porcentagem_concluida": "20.00", "prioridade": "ALTA", "administradores_responsaveis": "Rafael Raizer" },
+  { "necessidade_id": 5, "centro_distribuicao_nome": "Escola Prof. Honório Miranda", "categorias": "Infantil", "item_nome": "Fraldas", "quantidade_atual": 60, "quantidade_objetivo": 100, "status": "ATIVO", "porcentagem_concluida": "60.00", "prioridade": "MEDIA", "administradores_responsaveis": "Rafael" },
+  { "necessidade_id": 6, "centro_distribuicao_nome": "Igreja Matriz - Salão Paroquial", "categorias": "Alimentos", "item_nome": "Cestas Básicas", "quantidade_atual": 40, "quantidade_objetivo": 70, "status": "ATIVO", "porcentagem_concluida": "57.14", "prioridade": "BAIXA", "administradores_responsaveis": "Carlos Souza" },
+  { "necessidade_id": 7, "centro_distribuicao_nome": "Escola Prof. Honório Miranda", "categorias": "Infantil", "item_nome": "Brinquedos", "quantidade_atual": 10, "quantidade_objetivo": 10, "status": "CONCLUIDO", "porcentagem_concluida": "100.00", "prioridade": "BAIXA", "administradores_responsaveis": "Rafael" },
+  { "necessidade_id": 1, "centro_distribuicao_nome": "Ginásio Municipal Central", "categorias": "Alimentos", "item_nome": "Cestas Básicas", "quantidade_atual": 100, "quantidade_objetivo": 100, "status": "CONCLUIDO", "porcentagem_concluida": "100.00", "prioridade": "BAIXA", "administradores_responsaveis": "Rafael Raizer" }
+]
+```
+
+---
+
+### POST — Cadastrar Necessidade
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades`
+
+Cria uma nova necessidade no CD. Restrito a ADMIN. Se `categoria_nome` não existir, é criada automaticamente.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "item_nome": "Fraldas",
+  "quantidade_objetivo": 100,
+  "quantidade_atual": 70,
+  "centro_id": 6,
+  "categoria_nome": "Infantil",
+  "status": "ATIVO",
+  "prioridade": "MEDIA"
+}
+```
+
+**Resposta 201:**
+
+```json
+{
+  "message": "Necessidade registrada com sucesso!",
+  "item": {
+    "id": 5,
+    "centro_id": 1,
+    "categoria_id": 4,
+    "item_nome": "Fraldas",
+    "quantidade_objetivo": 100,
+    "quantidade_atual": 60,
+    "prioridade": "MEDIA",
+    "status": "ATIVO",
+    "updated_at": "2026-12-03T18:26:40.228Z"
+  }
+}
+```
+
+---
+
+### PUT — Atualizar Necessidade
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6`
+
+Atualiza uma necessidade. Quando `quantidade_atual` atinge `quantidade_objetivo`, o status vira CONCLUIDO automaticamente.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "item_nome": "Cestas Básicas",
+  "quantidade_objetivo": 70,
+  "quantidade_atual": 40,
+  "centro_id": 2,
+  "categoria_nome": "Alimentos",
+  "prioridade": "BAIXA",
+  "status": "ATIVO"
+}
+```
+
+**Resposta 200:**
+
+```json
+{
+  "id": 5,
+  "centro_id": 6,
+  "categoria_id": 4,
+  "item_nome": "Fraldas",
+  "quantidade_objetivo": 100,
+  "quantidade_atual": 60,
+  "prioridade": "MEDIA",
+  "status": "ATIVO",
+  "updated_at": "2026-12-03T20:34:51.608Z"
+}
+```
+
+---
+
+### DELETE — Deletar Necessidade
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/1`
+
+Soft delete: altera status de ATIVO para CONCLUIDO, preservando histórico de auditoria. Restrito a ADMIN.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Resposta 200:**
+
+```json
+{
+  "message": "Necessidade removida com sucesso!"
+}
+```
+
+---
+
+## Recurso Lista de Doações
+
+### GET — Buscar Doações
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes`
+
+Retorna todas as intenções de doação com status PENDENTE. Ferramenta de logística para o ADMIN preparar o recebimento. Usa LEFT JOIN para incluir itens avulsos. Requer JWT de perfil ADMIN.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Resposta 200:**
+
+```json
+[
+  { "registro_id": 3, "doador": "Marcia Raizer", "item_doado": "Fraldas", "quantidade_doada": 60, "data_intencao": "2026-12-03T17:48:25.478Z", "status": "PENDENTE" },
+  { "registro_id": 1, "doador": "Marcia Raizer", "item_doado": "Cestas Básicas", "quantidade_doada": 5, "data_intencao": "2026-12-03T16:11:24.352Z", "status": "PENDENTE" }
+]
+```
+
+---
+
+### POST — Cadastrar Doação
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes`
+
+Doador registra intenção de entrega. Status inicial sempre PENDENTE. Use `necessidade_id` para itens da lista oficial, ou `item_avulso_nome` para doações espontâneas.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "usuario_id": 3,
+  "item_avulso_nome": "brinquedos",
+  "quantidade_doada": 10
+}
+```
+
+**Resposta 201:**
+
+```json
+{
+  "id": 3,
+  "usuario_id": 3,
+  "necessidade_id": null,
+  "item_avulso_nome": "Fraldas",
+  "quantidade_doada": 60,
+  "status": "PENDENTE",
+  "data_intencao": "2026-12-03T17:48:25.478Z"
+}
+```
+
+---
+
+### PUT — Confirmar Entrega de Doação
+
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/12`
+
+Ponto de controle final ("Xeque-Mate"). Restrito ao ADMIN. Ao marcar como ENTREGUE: (1) soma `quantidade_doada` ao estoque da Necessidade vinculada; (2) arquiva o registro, removendo-o da fila de pendentes.
+
+**Autenticação:** Bearer Token `{{authorization_secret}}`
+
+**Corpo da requisição:**
+
+```json
+{
+  "status": "ENTREGUE"
+}
+```
+
+**Resposta 200:**
+
+```json
+{
+  "id": 1,
+  "usuario_id": 3,
+  "necessidade_id": 1,
+  "item_avulso_nome": null,
+  "quantidade_doada": 5,
+  "status": "ENTREGUE",
+  "data_intencao": "2026-12-03T16:11:24.352Z"
+}
+```
