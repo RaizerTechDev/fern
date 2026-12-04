@@ -1,37 +1,55 @@
 ---
-title: "Status da doação e conclusão"
+title: Status da doação e conclusão
 ---
 
-Veja como o status PENDENTE entra em cena e como o dashboard mostra o progresso de cada CD.
+Veja como o status de uma doação evolui e como isso impacta o progresso de cada CD no dashboard.
 
 ## Intenção de doação e PENDENTE
 
 Na Conecta Ajuda, o doador registra a intenção de doar. Quando você cria esse registro de doação, o status começa como `PENDENTE`.
 
-Ou seja, é só dizer que quer ajudar e o registro já nasce pronto para acompanhar!
+Isso significa que a intenção foi anotada e está aguardando a confirmação física da entrega no Centro de Distribuição.
+
+## Status possíveis
+
+Uma doação passa pelos seguintes status:
+
+| Status | Descrição |
+|--------|-----------|
+| `PENDENTE` | Intenção registrada. O item ainda não chegou ao CD. |
+| `ENTREGUE` | O item foi recebido fisicamente no CD e confirmado pelo administrador. |
+
+## Como uma doação muda de status
+
+Somente o **administrador** pode atualizar o status de uma doação. Quando o doador chega ao CD com o item, o admin confirma o recebimento via:
+
+```
+PUT /registro-doacoes/:id
+```
+
+```json
+{
+  "status": "ENTREGUE"
+}
+```
+
+Essa é a etapa final do fluxo — o "Xeque-Mate" da doação.
+
+## O que acontece ao marcar como ENTREGUE
+
+Ao confirmar a entrega, o sistema executa duas ações automaticamente:
+
+1. **Atualiza o estoque:** soma a `quantidade_doada` ao campo `quantidade_atual` da Necessidade vinculada.
+2. **Arquiva o registro:** remove a doação da fila de pendentes e a move para o histórico confirmado.
+
+## Porcentagem de conclusão e status da necessidade
+
+O dashboard exibe a `porcentagem_concluida` de cada necessidade, calculada com base em `quantidade_atual` versus `quantidade_objetivo`.
+
+Quando `quantidade_atual` atinge `quantidade_objetivo`, o status da Necessidade muda automaticamente de `ATIVO` para `CONCLUIDO` e a porcentagem chega a 100%.
 
 ## Quantidade objetivo versus doada
 
 Cada necessidade de um Centro de Distribuição (CD) tem um item, uma quantidade objetivo (`quantidade_objetivo`), uma categoria e uma prioridade. Essas necessidades ficam em listas criadas por admins.
 
-A quantidade objetivo é a meta que o CD precisa alcançar para aquele item. As doações registradas ajudam a chegar nela.
-
-Se uma doação com status `PENDENTE` entra na conta da quantidade doada:
-
-## Porcentagem de conclusão
-
-O dashboard mostra as necessidades de cada CD com a porcentagem de conclusão e os admins responsáveis. Assim você vê rapidinho o quanto cada centro já avançou!
-
-A fórmula exata dessa porcentagem não aparece no material que temos. O que o dashboard exibe é o valor de conclusão por necessidade, ligado à meta de `quantidade_objetivo`.
-
-## Perguntas em aberto sobre status posteriores
-
-Hoje, a única informação documentada é que o status inicial é `PENDENTE`.
-
-Ainda precisamos confirmar:
-
-- Quais outros status existem depois de `PENDENTE`.
-- Como uma doação muda de status.
-- Se a mudança de status altera a porcentagem de conclusão.
-
-Antes de depender desses comportamentos na sua integração, confirme com a equipe do projeto!
+A quantidade objetivo é a meta que o CD precisa alcançar para aquele item. As doações confirmadas como `ENTREGUE` incrementam a `quantidade_atual` e aproximam o CD da meta.
