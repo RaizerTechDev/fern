@@ -1,55 +1,47 @@
 ---
-title: "Conecta Ajuda overview"
+title: "Visão Geral"
 ---
 
 Descubra o que a API Conecta Ajuda faz, para quem ela serve e como as partes do sistema se encaixam.
 
-## What Conecta Ajuda is
+## O que é o Conecta Ajuda
 
-A Conecta Ajuda é uma API REST para gerenciar doações! Ela conecta admins e doadores às necessidades reais dos Centros de Distribuição (CDs). Ela nasceu como resposta às enchentes recorrentes no Brasil.
+A Conecta Ajuda é uma API REST para gerenciar doações. Ela conecta administradores e doadores às necessidades reais dos Centros de Distribuição (CDs), nascida como resposta às enchentes recorrentes no Brasil.
 
-Veja como as peças se encaixam:
+## Como as peças se encaixam
 
-- **Usuário**: pessoa cadastrada na API, com um tipo de usuário (ADMIN ou doador) e um `centro_id`.
-- **Centro de Distribuição (CD)**: o local que recebe e distribui as doações. Cada CD tem uma lista de necessidades.
-- **Necessidade**: um item que o CD precisa, com quantidade objetivo (`quantidade_objetivo`), categoria e prioridade.
-- **Registro de doação**: a intenção de doar de um doador. O status começa como PENDENTE.
-- **Dashboard**: mostra as necessidades de cada centro, com a porcentagem de conclusão e os admins responsáveis.
+- **Usuário:** pessoa cadastrada na API, com um tipo de usuário (`ADMIN` ou `doador`) e um `centro_id`.
+- **Centro de Distribuição (CD):** o local que recebe e distribui as doações. Cada CD tem uma lista de necessidades.
+- **Necessidade:** um item que o CD precisa, com quantidade objetivo (`quantidade_objetivo`), categoria e prioridade.
+- **Registro de doação:** a intenção de doar de um doador. O status começa como `PENDENTE`.
+- **Dashboard:** mostra as necessidades de cada centro, com a porcentagem de conclusão e os administradores responsáveis.
 
-## Who it is for
+## Para quem é
 
 Esta documentação é para você, pessoa desenvolvedora, que quer integrar a API ou trabalhar com ela.
 
-Pelo lado de quem usa a API, existem dois papéis:
+Existem dois papéis:
 
-- **Admins** cadastram usuários e criam as listas de necessidades dos centros de distribuição.
-- **Doadores** registram a intenção de doar e acompanham o que cada centro precisa.
+- **Administradores:** cadastram usuários e criam as listas de necessidades dos centros de distribuição.
+- **Doadores:** registram a intenção de doar e acompanham o que cada centro precisa.
 
-## Main capabilities
+## Principais recursos
 
 Com a Conecta Ajuda você pode:
 
 - **Cadastrar e autenticar usuários.** Faça o cadastro com `POST /usuarios` e depois o login com `POST /usuarios/login` para receber um JWT.
 - **Chamar endpoints protegidos.** Envie o token no cabeçalho `Authorization: Bearer <token>`.
-- **Restringir ações ao papel ADMIN.** Alguns endpoints, como a criação de necessidades, são só para admins.
+- **Restringir ações ao papel ADMIN.** Alguns endpoints, como a criação de necessidades, são só para administradores.
 - **Criar listas de necessidades.** Cada necessidade tem item, quantidade objetivo, categoria e prioridade.
-- **Registrar doações.** O status inicial é PENDENTE.
-- **Consultar o dashboard.** Veja a porcentagem de conclusão das necessidades de cada centro e quem são os admins responsáveis.
+- **Registrar doações.** O status inicial é `PENDENTE`.
+- **Consultar o dashboard.** Veja a porcentagem de conclusão das necessidades de cada centro e quem são os administradores responsáveis.
 
 Exemplo do cabeçalho de autenticação:
 
-```http
+```
 Authorization: Bearer <token>
 ```
 
-## Stack as described in the spec
+## Como a documentação está organizada
 
-A descrição da especificação cita Joi para validação, senhas com hash bcrypt e PostgreSQL como banco de dados.
-
-Importante: o repositório contém apenas um arquivo OpenAPI exportado do Postman e nenhum código-fonte. Por isso, esta documentação descreve o que a especificação mostra.
-
-## How the docs are organized
-
-Esta página é o ponto de partida da seção Getting started! Todo o conteúdo se baseia no arquivo OpenAPI do repositório.
-
-Os temas que você vai encontrar seguem os conceitos acima: autenticação, usuários, centros de distribuição, necessidades, doações e dashboard. Use o menu lateral do site para navegar entre as páginas.
+Esta página é o ponto de partida da seção Primeiros passos. Os temas que você vai encontrar seguem os conceitos acima: autenticação, usuários, centros de distribuição, necessidades, doações e dashboard. Use o menu lateral para navegar entre as páginas.
