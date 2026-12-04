@@ -13,6 +13,9 @@ navigation:
   - section: Getting started
     slug: getting-started
     contents:
+    - page: Sobre
+      path: ./pages/getting-started/sobre.mdx
+      slug: sobre
     - page: Conecta Ajuda overview
       path: ./pages/getting-started/overview.mdx
       slug: overview
