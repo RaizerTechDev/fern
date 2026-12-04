@@ -31,3 +31,10 @@ O Conecta Ajuda é uma plataforma de monitoramento de inventário e necessidades
 ## Estratégia de Implementação
 
 O Conecta Ajuda atua como base de dados centralizada. A divulgação é focada em parcerias com a Defesa Civil e ONGs via QR Codes nos Pontos de Coleta e comunicações oficiais.
+
+## 🛠️ Tecnologias de Segurança e Integridade
+
+- **Autenticação:** JWT (JSON Web Token) via Header `Authorization: Bearer <token>`
+- **Segurança:** Criptografia de senhas com bcrypt (Salt: 10)
+- **Validação:** Schemas rigorosos com Joi para evitar dados inconsistentes
+- **Persistência:** Banco de dados relacional com integridade referencial (PostgreSQL)
