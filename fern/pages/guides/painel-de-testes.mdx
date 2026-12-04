@@ -1,21 +1,20 @@
 ---
-title: Painel de Testes
-description: Referência completa dos endpoints da API Conecta Ajuda com exemplos de request e response.
+title: "Painel de Testes"
+subtitle: "Todos os endpoints da API Conecta Ajuda com método, URL, autenticação, corpo da requisição e resposta de exemplo."
 ---
 
 ## Recurso de Autenticação e Usuários
 
 ### POST — Cadastrar Administrador
 
-`POST https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
 
-**Perfil 1: ADMIN/VOLUNTARIO**
+Perfil ADMIN/VOLUNTARIO. O usuário se cadastra como admin e se vincula a um Centro de Distribuição. A senha é protegida com bcrypt.
 
-O usuário se cadastra como admin e gerencia as doações e a lista de necessidades de um CD, vinculando-se a um Centro de Distribuição. A senha é protegida com **bcrypt**.
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Corpo da requisição:**
 
-**Body:**
 ```json
 {
   "nome": "Rafael",
@@ -26,7 +25,8 @@ O usuário se cadastra como admin e gerencia as doações e a lista de necessida
 }
 ```
 
-**Response 201 Created:**
+**Resposta 201:**
+
 ```json
 {
   "mensagem": "Usuário cadastrado com sucesso",
@@ -44,15 +44,14 @@ O usuário se cadastra como admin e gerencia as doações e a lista de necessida
 
 ### POST — Cadastrar Doador
 
-`POST https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
 
-**Perfil 2: DOADOR (Cidadão Solidário)**
+Perfil DOADOR (Cidadão Solidário). `centro_id` fica null. Utilizado para consultar a lista de necessidades e registrar intenções de doação.
 
-O usuário se cadastra como doador com `centro_id: null`. Utilizado para consultar a lista de necessidades e registrar intenções de doação. A senha é protegida com **bcrypt**.
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Corpo da requisição:**
 
-**Body:**
 ```json
 {
   "nome": "Antonio",
@@ -62,7 +61,8 @@ O usuário se cadastra como doador com `centro_id: null`. Utilizado para consult
 }
 ```
 
-**Response 201 Created:**
+**Resposta 201:**
+
 ```json
 {
   "mensagem": "Usuário cadastrado com sucesso",
@@ -80,13 +80,14 @@ O usuário se cadastra como doador com `centro_id: null`. Utilizado para consult
 
 ### POST — Login Usuário
 
-`POST https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/login`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/login`
 
-Autentica o usuário verificando email e senha com **bcrypt**. Retorna um token JWT para uso nas próximas requisições.
+Autentica o usuário verificando email e senha com bcrypt. Retorna um token JWT para uso nas rotas protegidas.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "email": "rafinha@gmail.com",
@@ -94,7 +95,8 @@ Autentica o usuário verificando email e senha com **bcrypt**. Retorna um token 
 }
 ```
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "usuario": {
@@ -111,13 +113,14 @@ Autentica o usuário verificando email e senha com **bcrypt**. Retorna um token 
 
 ### GET — Buscar Usuários
 
-`GET https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios`
 
-Lista todos os usuários cadastrados. ADMIN retorna com `centro_id`; DOADOR retorna com `centro_id: null`.
+Lista todos os usuários cadastrados. ADMIN/VOLUNTÁRIO retorna com `centro_id`; DOADOR retorna com `centro_id` null.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "usuarios": [
@@ -135,13 +138,14 @@ Lista todos os usuários cadastrados. ADMIN retorna com `centro_id`; DOADOR reto
 
 ### PUT — Atualizar Usuário
 
-`PUT https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/4`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/4`
 
 Permite ao administrador realocar voluntários entre CDs. Requer JWT. Restrito a ADMIN.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "nome": "Rafael",
@@ -152,7 +156,8 @@ Permite ao administrador realocar voluntários entre CDs. Requer JWT. Restrito a
 }
 ```
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "mensagem": "Usuário atualizado e vinculado ao centro!",
@@ -170,13 +175,14 @@ Permite ao administrador realocar voluntários entre CDs. Requer JWT. Restrito a
 
 ### DELETE — Deletar Usuário
 
-`DELETE https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/5`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/usuarios/5`
 
 Remove um usuário pelo ID. Requer privilégios de ADMIN. Bloqueia a exclusão se houver registros de doações vinculados.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "message": "Usuário e histórico removidos com sucesso!"
@@ -189,13 +195,14 @@ Remove um usuário pelo ID. Requer privilégios de ADMIN. Bloqueia a exclusão s
 
 ### GET — Buscar Centros de Distribuição
 
-`GET https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao`
 
 Lista os CDs com `centro_nome`, endereço, cidade, telefone, `administradores_responsaveis` e `total_voluntarios`.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 [
   { "id": 6, "centro_nome": "Escola Prof. Honório Miranda", "endereco": "Rua São Pedro, 158", "cidade": "Gaspar", "telefone": "47 3378-8392", "administradores_responsaveis": "Rafael", "total_voluntarios": "1" },
@@ -208,13 +215,14 @@ Lista os CDs com `centro_nome`, endereço, cidade, telefone, `administradores_re
 
 ### POST — Cadastrar Centro de Distribuição
 
-`POST https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/centros-distribuicao`
 
 Cria um novo CD. Restrito a ADMIN. Usa `authMiddleware` para validar o token.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "nome": "Escola Prof. Honório Miranda",
@@ -225,7 +233,8 @@ Cria um novo CD. Restrito a ADMIN. Usa `authMiddleware` para validar o token.
 }
 ```
 
-**Response 201 Created:**
+**Resposta 201:**
+
 ```json
 {
   "id": 6,
@@ -244,13 +253,14 @@ Cria um novo CD. Restrito a ADMIN. Usa `authMiddleware` para validar o token.
 
 ### GET — Buscar Categorias
 
-`GET https://conecta-ajuda-backend-qw7b.onrender.com/categorias`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/categorias`
 
 Lista todas as categorias de itens disponíveis para classificação das doações.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "categorias": [
@@ -270,13 +280,14 @@ Lista todas as categorias de itens disponíveis para classificação das doaçõ
 
 ### GET — Buscar Lista de Necessidades
 
-`GET https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades`
 
-Rota principal do ecossistema. Retorna visão consolidada com `quantidade_atual` vs `quantidade_objetivo`, `porcentagem_concluida`, nome do CD, administradores responsáveis e prioridade. Acesso público.
+Rota principal do ecossistema. Retorna visão consolidada com `quantidade_atual` vs `quantidade_objetivo`, `porcentagem_concluida`, nome do CD, administradores responsáveis e prioridade (CRÍTICA, ALTA, MÉDIA, BAIXA). Acesso público.
 
-**Authorization:** Bearer Token (opcional)
+**Autenticação:** Bearer Token (opcional)
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 [
   { "necessidade_id": 2, "centro_distribuicao_nome": "Igreja Matriz - Salão Paroquial", "categorias": "Higiene Pessoal", "item_nome": "Kits de Higiene", "quantidade_atual": 30, "quantidade_objetivo": 200, "status": "ATIVO", "porcentagem_concluida": "15.00", "prioridade": "CRITICA", "administradores_responsaveis": "Carlos Souza" },
@@ -292,13 +303,14 @@ Rota principal do ecossistema. Retorna visão consolidada com `quantidade_atual`
 
 ### POST — Cadastrar Necessidade
 
-`POST https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades`
 
 Cria uma nova necessidade no CD. Restrito a ADMIN. Se `categoria_nome` não existir, é criada automaticamente.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "item_nome": "Fraldas",
@@ -311,7 +323,8 @@ Cria uma nova necessidade no CD. Restrito a ADMIN. Se `categoria_nome` não exis
 }
 ```
 
-**Response 201 Created:**
+**Resposta 201:**
+
 ```json
 {
   "message": "Necessidade registrada com sucesso!",
@@ -333,13 +346,14 @@ Cria uma nova necessidade no CD. Restrito a ADMIN. Se `categoria_nome` não exis
 
 ### PUT — Atualizar Necessidade
 
-`PUT https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/6`
 
-Atualiza uma necessidade. Quando `quantidade_atual` atinge `quantidade_objetivo`, o status muda automaticamente para `CONCLUIDO`.
+Atualiza uma necessidade. Quando `quantidade_atual` atinge `quantidade_objetivo`, o status vira CONCLUIDO automaticamente.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "item_nome": "Cestas Básicas",
@@ -352,7 +366,8 @@ Atualiza uma necessidade. Quando `quantidade_atual` atinge `quantidade_objetivo`
 }
 ```
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "id": 5,
@@ -371,13 +386,14 @@ Atualiza uma necessidade. Quando `quantidade_atual` atinge `quantidade_objetivo`
 
 ### DELETE — Deletar Necessidade
 
-`DELETE https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/1`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/lista-necessidades/1`
 
-Soft delete: altera o status de `ATIVO` para `CONCLUIDO`, preservando o histórico de auditoria. Restrito a ADMIN.
+Soft delete: altera status de ATIVO para CONCLUIDO, preservando histórico de auditoria. Restrito a ADMIN.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "message": "Necessidade removida com sucesso!"
@@ -390,13 +406,14 @@ Soft delete: altera o status de `ATIVO` para `CONCLUIDO`, preservando o históri
 
 ### GET — Buscar Doações
 
-`GET https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes`
 
-Retorna todas as intenções de doação com `status: PENDENTE`. Ferramenta de logística para o ADMIN preparar o recebimento. Usa `LEFT JOIN` para incluir itens avulsos. Requer JWT de perfil ADMIN.
+Retorna todas as intenções de doação com status PENDENTE. Ferramenta de logística para o ADMIN preparar o recebimento. Usa LEFT JOIN para incluir itens avulsos. Requer JWT de perfil ADMIN.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 [
   { "registro_id": 3, "doador": "Marcia Raizer", "item_doado": "Fraldas", "quantidade_doada": 60, "data_intencao": "2026-12-03T17:48:25.478Z", "status": "PENDENTE" },
@@ -408,13 +425,14 @@ Retorna todas as intenções de doação com `status: PENDENTE`. Ferramenta de l
 
 ### POST — Cadastrar Doação
 
-`POST https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes`
 
-Doador registra intenção de entrega. Status inicial sempre `PENDENTE`. Use `necessidade_id` para itens da lista oficial, ou `item_avulso_nome` para doações espontâneas.
+Doador registra intenção de entrega. Status inicial sempre PENDENTE. Use `necessidade_id` para itens da lista oficial, ou `item_avulso_nome` para doações espontâneas.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "usuario_id": 3,
@@ -423,7 +441,8 @@ Doador registra intenção de entrega. Status inicial sempre `PENDENTE`. Use `ne
 }
 ```
 
-**Response 201 Created:**
+**Resposta 201:**
+
 ```json
 {
   "id": 3,
@@ -440,20 +459,22 @@ Doador registra intenção de entrega. Status inicial sempre `PENDENTE`. Use `ne
 
 ### PUT — Confirmar Entrega de Doação
 
-`PUT https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/12`
+**URL:** `https://conecta-ajuda-backend-qw7b.onrender.com/registro-doacoes/12`
 
-Ponto de controle final ("Xeque-Mate"). Restrito ao ADMIN. Ao marcar como `ENTREGUE`: soma `quantidade_doada` ao estoque da Necessidade vinculada e arquiva o registro da fila de pendentes.
+Ponto de controle final ("Xeque-Mate"). Restrito ao ADMIN. Ao marcar como ENTREGUE: (1) soma `quantidade_doada` ao estoque da Necessidade vinculada; (2) arquiva o registro, removendo-o da fila de pendentes.
 
-**Authorization:** Bearer Token `{{authorization_secret}}`
+**Autenticação:** Bearer Token `{{authorization_secret}}`
 
-**Body:**
+**Corpo da requisição:**
+
 ```json
 {
   "status": "ENTREGUE"
 }
 ```
 
-**Response 200 OK:**
+**Resposta 200:**
+
 ```json
 {
   "id": 1,
