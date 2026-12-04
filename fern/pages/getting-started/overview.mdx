@@ -45,3 +45,10 @@ Authorization: Bearer <token>
 ## Como a documentação está organizada
 
 Esta página é o ponto de partida da seção Primeiros passos. Os temas que você vai encontrar seguem os conceitos acima: autenticação, usuários, centros de distribuição, necessidades, doações e dashboard. Use o menu lateral para navegar entre as páginas.
+
+## 🛠️ Tecnologias de Segurança e Integridade
+
+- **Autenticação:** JWT (JSON Web Token) via Header `Authorization: Bearer <token>`
+- **Segurança:** Criptografia de senhas com bcrypt (Salt: 10)
+- **Validação:** Schemas rigorosos com Joi para evitar dados inconsistentes
+- **Persistência:** Banco de dados relacional com integridade referencial (PostgreSQL)
