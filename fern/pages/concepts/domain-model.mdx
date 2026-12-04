@@ -1,0 +1,47 @@
+---
+title: "Domain model"
+---
+
+Entenda as entidades do Conecta Ajuda e como elas se conectam: centros, pessoas, necessidades, categorias e prioridades.
+
+Bem-vindo! Aqui você vai ver, de um jeito simples, quais são as peças da API e como elas se encaixam. Assim fica muito mais fácil integrar! 🎉 A API existe para conectar admins e doadores às necessidades reais dos centros de distribuição, criada em resposta às enchentes recorrentes no Brasil.
+
+## Centro de Distribuição and centro_id
+
+O Centro de Distribuição (CD) é o ponto de partida de tudo! É nele que as necessidades de doação são listadas e acompanhadas.
+
+O campo `centro_id` é o identificador que liga os dados a um centro. O dashboard mostra as necessidades de cada centro, com a porcentagem de conclusão e os admins responsáveis.
+
+Os detalhes de como o `centro_id` aparece em cada endpoint (por exemplo, se ele fica no usuário ou na necessidade) precisam de confirmação.
+
+## Usuário and user types
+
+O Usuário é quem usa a API. Você cria um usuário com `POST /usuarios` e depois faz login com `POST /usuarios/login` para receber um JWT.
+
+Existem dois tipos de usuário: `ADMIN` e doador. Admins cadastram usuários e criam as listas de necessidades dos centros. Alguns endpoints, como a criação de necessidades, são restritos ao papel `ADMIN`.
+
+Depois do login, envie o token no cabeçalho `Authorization: Bearer <token>`. As senhas são guardadas com hash bcrypt, então fique tranquilo!
+
+## Lista de necessidades and Necessidade
+
+A Lista de necessidades reúne tudo o que um Centro de Distribuição precisa. Quem monta essa lista são os admins.
+
+Cada Necessidade tem um item, uma quantidade objetivo (`quantidade_objetivo`), uma categoria e uma prioridade.
+
+No dashboard, cada necessidade aparece com a porcentagem de conclusão, que mostra o quanto da meta já foi atingido.
+
+## Categoria and Prioridade
+
+Categoria e prioridade são atributos de cada necessidade. A categoria organiza o tipo de item, e a prioridade indica o quão urgente ele é.
+
+Os valores aceitos para cada um desses campos precisam de confirmação. Consulte o arquivo OpenAPI para ver o contrato exato.
+
+## Registro de doação
+
+Quando um doador quer ajudar, ele registra a intenção de doar. Esse é o Registro de doação! Todo registro novo começa com o status `PENDENTE`.
+
+Os demais status possíveis e as transições entre eles precisam de confirmação.
+
+## Item avulso
+
+O Item avulso faz parte dos conceitos da API. A definição exata e os campos desse recurso precisam de confirmação, porque não aparecem no material usado para esta página. Veja o OpenAPI para os detalhes.

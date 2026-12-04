@@ -1,0 +1,42 @@
+---
+title: "Manage users and distribution center assignment"
+---
+
+Aprenda a cadastrar admins e doadores com a API Conecta Ajuda e a ligar cada pessoa a um CD.
+
+## Create a user
+
+Para começar, você cadastra a pessoa com `POST /usuarios`. É assim que admins e doadores entram na plataforma!
+
+Depois do cadastro, a pessoa faz login com `POST /usuarios/login` e recebe um token JWT.
+
+Nas rotas protegidas, você envia o token no cabeçalho abaixo:
+
+```text
+Authorization: Bearer <token>
+```
+
+As senhas são guardadas com hash bcrypt, então você nunca precisa se preocupar em armazená-las em texto puro.
+
+Os nomes exatos dos campos do corpo da requisição e se `POST /usuarios` exige autenticação:. Confira a definição da rota em.
+
+## Choose the user type
+
+Cada usuário tem um tipo: ADMIN ou doador.
+
+- **ADMIN**: cadastra usuários e cria listas de necessidades para os centros de distribuição. Algumas rotas, como a criação de necessidades, são restritas a esse papel.
+- **Doador**: registra a intenção de doar. A doação começa com o status PENDENTE.
+
+O nome do campo e os valores aceitos para o tipo no corpo da requisição:.
+
+## Link a user to a centro_id
+
+O `centro_id` liga o usuário a um Centro de Distribuição (CD). Assim, o painel (dashboard) consegue mostrar quem são os admins responsáveis por cada centro, junto com as necessidades e a porcentagem de conclusão.
+
+Se o `centro_id` é obrigatório para todos os tipos de usuário ou só para admins:.
+
+## Validation errors
+
+A API valida os dados com Joi. Se algum dado do cadastro estiver errado, a requisição é recusada, e você corrige e envia de novo!
+
+Os códigos de status e as mensagens de erro exatas:.

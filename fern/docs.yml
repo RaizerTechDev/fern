@@ -1,0 +1,97 @@
+instances:
+- url: conecta-ajuda.docs.buildwithfern.com
+title: Conecta-AJuda | Documentation
+layout:
+  searchbar-placement: header
+  page-width: full
+  tabs-placement: header
+navigation:
+- tab: docs
+  layout:
+  - page: Welcome
+    path: docs/pages/welcome.mdx
+  - section: Getting started
+    slug: getting-started
+    contents:
+    - page: Conecta Ajuda overview
+      path: ./pages/getting-started/overview.mdx
+      slug: overview
+    - page: 'Quickstart: your first donation flow'
+      path: ./pages/getting-started/quickstart.mdx
+      slug: quickstart
+    - page: Authentication and roles
+      path: ./pages/getting-started/authentication.mdx
+      slug: authentication
+  - section: Concepts
+    slug: concepts
+    contents:
+    - page: Domain model
+      path: ./pages/concepts/domain-model.mdx
+      slug: domain-model
+    - page: Donation status and completion
+      path: ./pages/concepts/donation-status.mdx
+      slug: donation-status
+  - section: Guides
+    slug: guides
+    contents:
+    - page: Manage users and distribution center assignment
+      path: ./pages/guides/managing-users.mdx
+      slug: managing-users
+    - page: Create and manage needs lists
+      path: ./pages/guides/managing-needs.mdx
+      slug: managing-needs
+    - page: Register donations
+      path: ./pages/guides/registering-donations.mdx
+      slug: registering-donations
+    - page: Read the dashboard
+      path: ./pages/guides/using-the-dashboard.mdx
+      slug: using-the-dashboard
+    - page: Errors and validation
+      path: ./pages/guides/errors.mdx
+      slug: errors
+    - page: Try the API with Postman
+      path: ./pages/guides/using-postman-collection.mdx
+      slug: using-postman-collection
+- tab: changelog
+  layout:
+  - changelog: docs/changelog
+    title: Changelog
+    slug: changelog
+colors:
+  accent-primary:
+    light: '#FD6400'
+    dark: '#FB5C00'
+  background:
+    light: '#FFFAF7'
+    dark: '#0D0500'
+  border:
+    light: '#DACFC8'
+    dark: '#372C25'
+  card-background:
+    light: '#ffffff'
+    dark: '#170c05'
+theme:
+  page-actions: toolbar
+  footer-nav: minimal
+logo:
+  dark: docs/assets/logo-dark.png
+  light: docs/assets/logo-light.png
+  height: 20
+favicon: docs/assets/favicon.png
+css:
+- styles.css
+- docs/assets/onboarding-theme.css
+- ./styles/brand.css
+typography:
+  headingsFont:
+    name: Oswald
+  bodyFont:
+    name: Oswald
+ai-search: {}
+tabs:
+  docs:
+    display-name: Guides
+    skip-slug: true
+  changelog:
+    display-name: Changelog
+    skip-slug: true

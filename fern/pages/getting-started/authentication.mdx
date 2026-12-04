@@ -1,0 +1,43 @@
+---
+title: "Authentication and roles"
+---
+
+Esta página mostra como obter um JWT, enviar o token como Bearer e saber quais endpoints exigem o papel ADMIN.
+
+## Register with POST /usuarios
+
+Para começar, você cria a sua conta com `POST /usuarios`. Cada usuário tem um tipo, que pode ser ADMIN ou doador, e pode estar ligado a um Centro de Distribuição por meio do `centro_id`.
+
+Os nomes exatos dos campos do corpo da requisição e as regras da validação com Joi ficam na especificação OpenAPI. Confira lá antes de enviar a sua primeira chamada!
+
+## Log in with POST /usuarios/login
+
+Com a conta criada, você faz login em `POST /usuarios/login`. Se tudo der certo, você recebe um JWT!
+
+Os campos do corpo do login e o formato da resposta (por exemplo, o nome da propriedade que traz o token) precisam de confirmação.
+
+## Send the Authorization: Bearer header
+
+Guarde o token e envie em cada chamada protegida, no cabeçalho `Authorization`, assim:
+
+```text
+Authorization: Bearer <token>
+```
+
+Troque `<token>` pelo JWT que você recebeu no login. Simples assim!
+
+## ADMIN versus donor permissions
+
+O acesso depende do tipo de usuário. Alguns endpoints são restritos ao papel ADMIN, como a criação de necessidades. Admins também cadastram usuários e montam as listas de necessidades dos Centros de Distribuição.
+
+Já o doador registra a intenção de doar, e o status da doação começa como PENDENTE.
+
+A lista completa de quais endpoints exigem ADMIN deve ser conferida na especificação OpenAPI.
+
+## Unauthorized and forbidden responses
+
+Os códigos e as mensagens exatas devolvidos quando o token está ausente ou inválido, ou quando um doador chama um endpoint de ADMIN, não aparecem no material que temos. Se você receber um erro de acesso, confira primeiro se o cabeçalho `Authorization: Bearer <token>` está correto e se o seu usuário tem o papel certo.
+
+## Password handling
+
+Fique tranquilo! As senhas são guardadas com hash bcrypt, e não em texto puro.

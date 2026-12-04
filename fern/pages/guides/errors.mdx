@@ -1,0 +1,45 @@
+---
+title: "Errors and validation"
+---
+
+Guia para entender os erros da API Conecta Ajuda e corrigir cada um deles com rapidez.
+
+Você vai usar esta página quando uma chamada não sair como esperado. Vamos ver como pensar nas respostas de erro, na validação com Joi e na autenticação com JWT. Vamos lá! 🚀
+
+## Error response shape
+
+A API valida os dados de entrada com Joi, segundo a descrição da especificação OpenAPI.
+
+Os trechos da especificação que tenho em mãos não mostram o corpo exato das respostas de erro, como os nomes dos campos e o texto das mensagens. Por isso não vou inventar um formato aqui. Para ver o formato real, abra os exemplos de resposta de cada endpoint em.
+
+## Common status codes
+
+Cada endpoint declara na especificação os códigos HTTP que pode devolver. A lista completa de códigos de erro por endpoint ainda precisa de confirmação. Consulte para ver os códigos de cada rota.
+
+Quando algo der errado, comece sempre pelo código de status da resposta. Ele mostra se o problema está nos dados enviados, na autenticação ou na permissão.
+
+## Validation failures
+
+Os dados enviados à API passam por validação com Joi. Se um campo estiver faltando ou com o tipo errado, a requisição pode ser recusada.
+
+Para corrigir, confira o corpo da requisição contra o exemplo do endpoint na especificação. Por exemplo, uma necessidade tem item, quantidade objetivo, categoria e prioridade. Os nomes e tipos exatos dos campos, e as regras de cada um, estão na especificação. Os códigos e mensagens de validação ainda precisam de confirmação.
+
+## Authentication errors
+
+Para se autenticar, você cria a conta com `POST /usuarios` e faz login com `POST /usuarios/login` para receber um JWT. Depois envie o token no cabeçalho `Authorization: Bearer <token>`.
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+Alguns endpoints, como a criação de necessidades, são restritos ao papel ADMIN. Se a chamada falhar, verifique estes pontos:
+
+- O cabeçalho `Authorization` está presente e usa o formato `Bearer <token>`?
+- O token veio do login com `POST /usuarios/login`?
+- O endpoint exige o papel ADMIN e o seu usuário é um doador?
+
+O tempo de vida do token e o código exato de cada falha de autenticação não aparecem nas fontes que tenho.
+
+## Retry guidance
+
+A especificação que tenho em mãos não traz regras de repetição de chamadas, como limites de taxa ou cabeçalhos de nova tentativa. Por isso, o caminho seguro é ler o erro, corrigir a requisição e só então enviar de novo. As regras de cada rota ficam em.

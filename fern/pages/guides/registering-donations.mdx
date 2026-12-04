@@ -1,0 +1,41 @@
+---
+title: "Register donations"
+---
+
+Guia para registrar o interesse de doar, vinculado a uma necessidade ou como item avulso, com status PENDENTE.
+
+Com a Conecta Ajuda, você mostra que quer ajudar de verdade! Você registra a sua intenção de doar e os centros de distribuição (CDs) ficam sabendo o que está a caminho. Vamos ver como fazer. 🎉
+
+## Antes de começar
+
+Para registrar uma doação, você precisa estar autenticado. É rapidinho:
+
+1. Crie o seu usuário com `POST /usuarios`.
+2. Faça login com `POST /usuarios/login` e guarde o JWT que a API devolve.
+3. Envie o token em todas as chamadas no cabeçalho abaixo.
+
+```text
+Authorization: Bearer <token>
+```
+
+## Donate against a need
+
+Aqui você doa para algo que um CD realmente precisa! Cada necessidade tem um item, uma quantidade objetivo, uma categoria e uma prioridade, e foi criada por um admin dentro da lista de necessidades do CD.
+
+Ao registrar a doação, você a vincula a uma necessidade existente. Assim, o dashboard mostra o avanço de cada necessidade, com a porcentagem de conclusão.
+
+O caminho exato do endpoint e os campos do corpo da requisição não aparecem nas informações disponíveis para esta página. Consulte para ver a definição completa.
+
+## Donate a loose item
+
+Quer doar algo que não está na lista de necessidades? Sem problema! Você pode registrar um item avulso, ou seja, uma doação que não está ligada a uma necessidade específica.
+
+O endpoint e os campos usados para o item avulso também precisam de confirmação. Veja.
+
+## Resulting status
+
+Toda doação registrada começa com o status `PENDENTE`. Isso quer dizer que a sua intenção de doar foi anotada e está aguardando os próximos passos.
+
+## Listing your donations
+
+Você quer rever o que já registrou? Um endpoint específico para listar as suas doações não aparece nas informações disponíveis para esta página. O dashboard, por sua vez, mostra as necessidades de cada CD com a porcentagem de conclusão e os admins responsáveis.

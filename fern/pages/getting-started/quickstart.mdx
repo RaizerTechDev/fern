@@ -1,0 +1,77 @@
+---
+title: "Quickstart: your first donation flow"
+---
+
+Neste guia voce cadastra um usuario, faz login, consulta necessidades e registra uma intencao de doacao.
+
+Vamos lá! Em poucos passos você faz o primeiro fluxo completo da API Conecta Ajuda. 🎉 A API conecta admins e doadores às necessidades reais dos Centros de Distribuição (CDs).
+
+## Prerequisites
+
+Antes de começar, você precisa de:
+
+- Uma instância da API rodando e a URL base dela. Neste guia usamos `BASE_URL` como espaço reservado. O repositório só traz o arquivo OpenAPI, sem código-fonte, então o endereço do servidor precisa ser confirmado.
+- Uma ferramenta para chamar HTTP, como `curl` ou o Postman. A especificação foi exportada do Postman.
+
+Boa notícia: a API valida os dados com Joi, guarda as senhas com hash bcrypt e usa PostgreSQL. Você não precisa configurar nada disso no cliente.
+
+## Register a user
+
+Crie sua conta com `POST /usuarios`. O usuário tem um tipo: ADMIN ou doador. Para este guia, use o tipo doador.
+
+```bash
+curl -X POST "BASE_URL/usuarios" \
+  -H "Content-Type: application/json" \
+  -d '{ "...": "campos do usuário (needs confirmation)" }'
+```
+
+Os nomes exatos dos campos do corpo devem ser conferidos na especificação.
+
+## Log in and get a JWT
+
+Com a conta criada, faça login em `POST /usuarios/login`. A resposta traz o seu token JWT.
+
+```bash
+curl -X POST "BASE_URL/usuarios/login" \
+  -H "Content-Type: application/json" \
+  -d '{ "...": "credenciais (needs confirmation)" }'
+```
+
+Guarde o token. Você vai usá-lo em todas as próximas chamadas!
+
+## Call an authenticated endpoint
+
+Envie o token no cabeçalho `Authorization: Bearer <token>`.
+
+```bash
+curl "BASE_URL/CAMINHO_DAS_NECESSIDADES" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+Troque `CAMINHO_DAS_NECESSIDADES` pelo endpoint de leitura das necessidades de um CD. Cada necessidade tem item, quantidade objetivo, categoria e prioridade.
+
+Alguns endpoints, como a criação de necessidades, são só para o papel ADMIN. Com uma conta de doador, você consulta e doa, e quem cria as listas são os admins.
+
+## Register an intent to donate
+
+Agora vem a parte mais bonita: registrar a sua intenção de doar! O registro de doação nasce com o status `PENDENTE`.
+
+```bash
+curl -X POST "BASE_URL/CAMINHO_DA_DOACAO" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "...": "necessidade e quantidade (needs confirmation)" }'
+```
+
+O caminho e o corpo exatos desse endpoint devem ser conferidos na especificação. A especificação também prevê o conceito de item avulso, para doações fora da lista de necessidades.
+
+## Check the dashboard
+
+Por fim, veja o resultado no dashboard. Ele mostra as necessidades de cada CD com a porcentagem de conclusão e os admins responsáveis.
+
+```bash
+curl "BASE_URL/CAMINHO_DO_DASHBOARD" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+O caminho do dashboard deve ser confirmado. Pronto, você fez o seu primeiro fluxo de doação! 🙌

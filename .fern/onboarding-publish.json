@@ -1,0 +1,10 @@
+{
+  "desiredContentHash": "e0b2c46047e207c1c53a8d3701f05335bbe2d5ecada281f38640c47d771c89e6",
+  "docsUrl": "https://conecta-ajuda.docs.buildwithfern.com",
+  "starter": {
+    "repoOwner": "fern-api",
+    "repoName": "docs-starter-internal",
+    "commitSha": "572bf89d934c52de747c1fad185136827eeb0ce7",
+    "label": "2026-11-19-layout3-centered-tabs"
+  }
+}
