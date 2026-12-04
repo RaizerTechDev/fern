@@ -1,0 +1,47 @@
+---
+title: "Try the API with Postman"
+---
+
+Aprenda a importar o arquivo OpenAPI no Postman e a testar a API Conecta Ajuda passo a passo.
+
+O repositório traz um arquivo OpenAPI exportado do Postman, sem código-fonte. Você pode importá-lo e explorar a API em poucos minutos!
+
+## Import the OpenAPI file into Postman
+
+Importe o arquivo `openapi/openapi.json` no Postman para ter as requisições da API prontas para usar.
+
+1. Abra o Postman e clique em **Import**.
+2. Selecione o arquivo `openapi/openapi.json` do repositório.
+3. Confirme a importação e veja os endpoints listados no seu workspace.
+
+## Set the base URL variable
+
+Crie uma variável para a URL base da API, assim você troca de ambiente sem editar cada requisição. O nome da variável é escolha sua; por exemplo, `baseUrl`.
+
+O endereço do servidor não aparece nas informações que temos para esta página. Use a URL onde a sua instância da API está rodando.
+
+## Store the JWT
+
+A API usa JWT. Você cadastra o usuário com `POST /usuarios` e faz login com `POST /usuarios/login` para receber o token.
+
+Depois, envie o token em todas as chamadas protegidas, no cabeçalho abaixo:
+
+```text
+Authorization: Bearer <token>
+```
+
+Dica: guarde o token em uma variável do Postman, como `token`, e use `Bearer {{token}}` no cabeçalho. Assim você não precisa copiar e colar a cada chamada! O nome do campo que carrega o token na resposta do login precisa ser conferido na resposta real.
+
+Alguns endpoints, como a criação de necessidades, são restritos ao perfil ADMIN. Faça login com um usuário ADMIN para usá-los.
+
+## Run the sample requests
+
+Agora é hora de testar! Siga esta ordem:
+
+1. **Cadastre um usuário** com `POST /usuarios`. Veja o corpo esperado na requisição importada. As senhas são guardadas com hash bcrypt.
+2. **Faça login** com `POST /usuarios/login` e guarde o JWT recebido.
+3. **Crie necessidades** para um Centro de Distribuição, usando um usuário ADMIN. Cada necessidade tem item, quantidade objetivo, categoria e prioridade.
+4. **Registre uma doação**. Ela começa com o status PENDENTE.
+5. **Consulte o dashboard** para ver as necessidades de cada centro, com a porcentagem de conclusão e os admins responsáveis.
+
+Pronto! Com isso você já explorou o fluxo principal da Conecta Ajuda, que conecta admins e doadores às necessidades reais dos centros.

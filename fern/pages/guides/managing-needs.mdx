@@ -1,0 +1,47 @@
+---
+title: "Create and manage needs lists"
+---
+
+Este guia mostra como admins criam e gerenciam necessidades de um CD com item, quantidade, categoria e prioridade.
+
+## Before you start
+
+Vamos lá! Antes de criar necessidades, você precisa de um token JWT de admin. 🎉
+
+1. Cadastre o usuário com `POST /usuarios`.
+2. Faça login com `POST /usuarios/login` para receber o JWT.
+3. Envie o token em todas as chamadas protegidas, no cabeçalho abaixo.
+
+```text
+Authorization: Bearer <token>
+```
+
+Sua conta precisa ter o tipo de usuário ADMIN, porque a criação de necessidades é restrita a esse perfil.
+
+## Create a need
+
+Admins montam a lista de necessidades de um Centro de Distribuição (CD). Cada necessidade tem um item, uma quantidade objetivo (`quantidade_objetivo`), uma categoria e uma prioridade.
+
+Para criar uma necessidade, você faz uma chamada autenticada com o token de admin e informa esses campos. O caminho exato da rota e o formato do corpo da requisição devem ser consultados no arquivo OpenAPI.
+
+Depois de criada, a necessidade aparece no dashboard do CD, junto com a porcentagem de conclusão e os admins responsáveis.
+
+## Set category and priority
+
+Toda necessidade leva uma categoria e uma prioridade. Esses dois campos ajudam doadores e admins a entender o que é mais urgente em cada CD.
+
+Os valores aceitos para categoria e prioridade não aparecem no material disponível. Confira o esquema da requisição no OpenAPI antes de enviar.
+
+## Update or remove needs
+
+Quando a situação do CD muda, você pode precisar ajustar ou retirar uma necessidade. As rotas de atualização e remoção não foram mostradas no material disponível, então consulte o arquivo OpenAPI para ver os métodos e caminhos disponíveis.
+
+Lembre-se: os registros de doação começam com o status PENDENTE, e o dashboard mostra a porcentagem de conclusão de cada CD.
+
+## Admin-only restrictions
+
+Alguns endpoints, como o de criação de necessidades, são restritos ao perfil ADMIN. Com uma conta de doador, essas chamadas não funcionam.
+
+Sempre envie o JWT no cabeçalho `Authorization: Bearer <token>`.
+
+O código de resposta exato para acesso negado não aparece no material disponível.

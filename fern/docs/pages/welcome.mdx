@@ -1,0 +1,134 @@
+---
+title: Conecta-AJuda Docs
+subtitle: A REST API for managing donations that connects admins and donors to the
+  real needs of distribution centers.
+slug: welcome
+hide-page-actions: true
+hide-nav-links: true
+hide-feedback: true
+layout: overview
+hide-toc: true
+---
+
+<div className="clerk-landing">
+
+<section className="cl-hero">
+<div className="cl-hero-text">
+<p className="cl-eyebrow">REST API · Developer docs</p>
+<h1 className="cl-title">Conecta-AJuda</h1>
+<p className="cl-lead">A REST API for managing donations that connects admins and donors to the real needs of distribution centers.</p>
+<div className="cl-actions">
+<Button href="/getting-started/quickstart" large>Start the quickstart</Button>
+<Button href="/getting-started/overview" outlined large>Read the overview</Button>
+</div>
+</div>
+<div className="cl-hero-visual">
+<svg className="cl-hv" viewBox="0 0 460 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A donation of 40 units registered for a distribution center's need, which is now 160 of 200 units fulfilled">
+<defs>
+<pattern id="clDots" width="8" height="8" patternUnits="userSpaceOnUse"><circle className="hv-dot" cx="4" cy="4" r="1.4" /></pattern>
+<clipPath id="clP3"><polygon points="1,260 459,236 459,419 1,419" /></clipPath>
+</defs>
+<polygon className="hv-blue hv-edge" points="1,1 168,1 156,240 1,248" />
+<polygon className="hv-orange hv-edge" points="180,1 459,1 459,224 168,239" />
+<polygon className="hv-blue hv-edge" points="1,260 459,236 459,419 1,419" />
+<polygon points="250,419 459,296 459,419" fill="url(#clDots)" clipPath="url(#clP3)" />
+<path className="hv-orange hv-stroke-w" strokeWidth="5" strokeLinejoin="round" d="M82,86 C72,78 64,71 64,63 C64,57 68,53 73,53 C77,53 80,55 82,59 C84,55 87,53 91,53 C96,53 100,57 100,63 C100,71 92,78 82,86 Z" />
+<g className="hv-stroke-w" fill="none" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
+<rect x="46" y="98" width="72" height="16" rx="2" />
+<rect x="52" y="114" width="60" height="44" rx="2" />
+<line x1="82" y1="98" x2="82" y2="158" />
+</g>
+<text className="hv-white" x="82" y="196" textAnchor="middle" fontSize="15" fontWeight="700" letterSpacing="0.04em">CD VILA NOVA</text>
+<text className="hv-white" x="82" y="216" textAnchor="middle" fontSize="12" fillOpacity="0.85">Distribution center</text>
+<path className="hv-card" d="M212,24 H428 A12,12 0 0 1 440,36 V146 H200 V36 A12,12 0 0 1 212,24 Z" />
+<rect className="hv-stroke-w" x="200" y="24" width="240" height="184" rx="12" fill="none" strokeWidth="2" />
+<text className="hv-muted" x="216" y="50" fontSize="11" fontWeight="700" letterSpacing="0.08em">NEED · ALIMENTOS</text>
+<rect className="hv-blue" x="376" y="36" width="48" height="20" rx="10" />
+<text className="hv-white" x="400" y="46" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700" letterSpacing="0.06em">HIGH</text>
+<text className="hv-ink" x="216" y="78" fontSize="16" fontWeight="600">Água mineral 1,5 L</text>
+<text x="216" y="130"><tspan className="hv-accent" fontSize="48" fontWeight="700">160</tspan><tspan className="hv-muted" dx="6" fontSize="16">/ 200 units</tspan></text>
+<rect className="hv-track" x="216" y="162" width="208" height="8" rx="4" />
+<rect className="hv-white" x="216" y="162" width="125" height="8" rx="4" />
+<rect className="hv-blue cl-bar-new" x="338" y="162" width="44" height="8" rx="4" />
+<text className="hv-white" x="216" y="190" dominantBaseline="central" fontSize="13" fontWeight="600">80% fulfilled</text>
+<text className="hv-white" x="424" y="190" textAnchor="end" dominantBaseline="central" fontSize="13" fontWeight="600">40 to go</text>
+<text className="hv-white" x="24" y="292" fontSize="11" fontWeight="700" letterSpacing="0.08em" fillOpacity="0.85">DONATION REGISTERED</text>
+<text className="hv-white" x="24" y="328" fontSize="32" fontWeight="700">+40 units</text>
+<text className="hv-white" x="24" y="354" fontSize="13" fillOpacity="0.9">Água mineral 1,5 L for CD Vila Nova</text>
+<circle className="hv-orange" cx="36" cy="384" r="12" />
+<text className="hv-white" x="36" y="384" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="700">MS</text>
+<text className="hv-white" x="56" y="384" dominantBaseline="central" fontSize="12" fillOpacity="0.85">Maria Souza · donor · 2m ago</text>
+<text className="hv-white" x="300" y="302" fontSize="11" fontWeight="700" letterSpacing="0.08em" fillOpacity="0.85">STATUS</text>
+<rect className="hv-pill" x="300" y="312" width="136" height="36" rx="18" />
+<circle className="hv-orange" cx="320" cy="330" r="10" />
+<path className="hv-stroke-w" d="M315,330.5 L318.5,334 L325,326.5" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+<text className="hv-blue-text" x="338" y="330" dominantBaseline="central" fontSize="13" fontWeight="700" letterSpacing="0.06em">COMPLETED</text>
+</svg>
+</div>
+</section>
+
+<section className="cl-section">
+<p className="cl-kicker">Guides</p>
+<h2 className="cl-h2">Work with the API</h2>
+<CardGroup cols={3}>
+<Card title="Authentication and roles" icon="fa-solid fa-key" href="/getting-started/authentication">
+How admins and donors authenticate, and what each role can do.
+</Card>
+<Card title="Domain model" icon="fa-solid fa-diagram-project" href="/concepts/domain-model">
+Users, distribution centers, needs, categories, priorities and donations, and how they relate.
+</Card>
+<Card title="Users and distribution centers" icon="fa-solid fa-users" href="/guides/managing-users">
+Register admins and donors and associate users with a distribution center.
+</Card>
+<Card title="Needs lists" icon="fa-solid fa-list-check" href="/guides/managing-needs">
+Create and manage the lists of what each distribution center needs.
+</Card>
+<Card title="Register donations" icon="fa-solid fa-box-open" href="/guides/registering-donations">
+Register donations toward the real needs of a distribution center.
+</Card>
+<Card title="Read the dashboard" icon="fa-solid fa-chart-column" href="/guides/using-the-dashboard">
+Follow needs and donations across distribution centers.
+</Card>
+</CardGroup>
+</section>
+
+<section className="cl-start">
+<div className="cl-start-head">
+<p className="cl-start-kicker">Start here</p>
+<h2 className="cl-start-title">Your first donation flow</h2>
+<p className="cl-start-lead">From your first authenticated request to a registered donation.</p>
+</div>
+<ol className="cl-steps">
+<li className="cl-step"><a href="/getting-started/authentication"><span className="cl-step-num">1</span><span className="cl-step-title">Authenticate</span><span className="cl-step-desc">Admin and donor roles</span><svg className="cl-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
+<li className="cl-step"><a href="/getting-started/quickstart"><span className="cl-step-num">2</span><span className="cl-step-title">Run the quickstart</span><span className="cl-step-desc">Your first donation flow</span><svg className="cl-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
+<li className="cl-step"><a href="/guides/using-postman-collection"><span className="cl-step-num">3</span><span className="cl-step-title">Try it in Postman</span><span className="cl-step-desc">The Postman collection</span><svg className="cl-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
+</ol>
+</section>
+
+<section className="cl-ref">
+<p className="cl-kicker">Reference</p>
+<ul className="cl-ref-list">
+<li><a href="/concepts/donation-status"><span className="cl-ref-title">Donation status and completion</span><span className="cl-ref-desc">How a donation's status changes and when it completes.</span><svg className="cl-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
+<li><a href="/guides/errors"><span className="cl-ref-title">Errors and validation</span><span className="cl-ref-desc">Validation rules and the errors the API returns.</span><svg className="cl-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
+<li><a href="/llms.txt"><span className="cl-ref-title">Use with AI</span><span className="cl-ref-desc">Every page as plain text for AI tools, at /llms.txt.</span><svg className="cl-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg></a></li>
+</ul>
+</section>
+
+</div>
+
+{/* fern:guides */}
+
+## Guides
+
+<CardGroup cols={2}>
+  <Card title={"Getting started"} href="../../pages/getting-started/overview.mdx">
+    Understand what the API does, who uses it and how the pieces (users, distribution centers, needs, donations, dashboard) fit together.
+  </Card>
+  <Card title={"Concepts"} href="../../pages/concepts/domain-model.mdx">
+    Understand the entities and how they relate: users, distribution centers, needs, categories, priorities and donations.
+  </Card>
+  <Card title={"Guides"} href="../../pages/guides/managing-users.mdx">
+    Register admins and donors and associate users with a distribution center.
+  </Card>
+</CardGroup>
+{/* /fern:guides */}

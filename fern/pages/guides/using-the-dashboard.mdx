@@ -1,0 +1,46 @@
+---
+title: "Read the dashboard"
+---
+
+Aprenda a ler o dashboard do Conecta Ajuda e a mostrar as necessidades de cada centro na sua interface.
+
+## What the dashboard returns
+
+Você quer mostrar, de forma clara, o que cada Centro de Distribuição (CD) precisa? O dashboard faz isso por você! Ele traz as necessidades de cada centro, com a porcentagem de conclusão e os administradores responsáveis.
+
+Cada necessidade tem um item, uma quantidade objetivo, uma categoria e uma prioridade. Essas informações vêm das listas de necessidades que os admins criam para cada centro.
+
+Os nomes exatos dos campos da resposta não estão neste material. Confira o schema da resposta no arquivo OpenAPI antes de ligar a sua interface.
+
+## Calling the dashboard endpoint
+
+Antes de chamar o dashboard, você precisa de um token JWT. Cadastre-se com `POST /usuarios` e depois faça login com `POST /usuarios/login`.
+
+Envie o token no cabeçalho `Authorization: Bearer <token>`.
+
+O exemplo abaixo mostra a forma da chamada. O caminho do dashboard e a URL base são placeholders, porque não foram confirmados neste material.
+
+```bash
+curl "YOUR_BASE_URL/YOUR_DASHBOARD_PATH" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+Se o seu token não funcionar, faça login de novo e use o token novo. Assim a sua interface sempre fica pronta para exibir os dados!
+
+## Interpreting completion percentage
+
+A porcentagem de conclusão mostra o quanto cada centro já avançou para atingir as suas necessidades. Ela aparece junto das necessidades de cada CD no dashboard.
+
+Cada necessidade tem uma `quantidade_objetivo`, que é a meta do item.
+
+A fórmula exata do cálculo e o nome do campo da porcentagem não estão neste material. Use o valor que a API devolve, em vez de recalcular no cliente.
+
+Uma dica para a sua tela: use a porcentagem em barras de progresso. Assim quem doa vê rápido onde a ajuda é mais necessária!
+
+## Showing responsible admins
+
+Cada centro aparece no dashboard com os seus administradores responsáveis. Assim, quem usa a sua interface sabe quem cuida de cada CD.
+
+Usuários têm um tipo (ADMIN ou doador) e podem ser ligados a um centro pelo `centro_id`.
+
+Os campos exatos que descrevem cada admin na resposta do dashboard não estão neste material. Confira o schema antes de montar a lista.
