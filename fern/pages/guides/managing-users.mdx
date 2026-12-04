@@ -49,12 +49,12 @@ O `centro_id` é **obrigatório apenas para ADMIN**. Doadores não têm vínculo
 
 A API valida os dados com **Joi**. Se algum dado do cadastro estiver errado, a requisição é recusada com `400 Bad Request`.
 
-| Situação | Status | Mensagem |
+| Situação | Status | Descrição |
 |----------|--------|----------|
-| Campo obrigatório ausente ou inválido | `400 Bad Request` | Mensagem descritiva do Joi indicando o campo com erro |
+| Campo obrigatório ausente ou inválido | `400 Bad Request` | Mensagem do Joi indicando o campo com erro |
 | Token JWT ausente ou inválido | `401 Unauthorized` | Token inválido ou não fornecido |
 | Ação restrita a ADMIN | `403 Forbidden` | Acesso negado para o perfil atual |
 | ID não encontrado no banco | `404 Not Found` | Registro não encontrado |
 | Violação de integridade (ex: deletar usuário com doações vinculadas) | `500 Internal Server Error` | Erro de conexão ou violação de chave estrangeira |
 
-Correja os dados e envie novamente — a API retorna exatamente qual campo está com problema.
+Corrija os dados e envie novamente — a API retorna exatamente qual campo está com problema.
