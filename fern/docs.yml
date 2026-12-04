@@ -53,6 +53,9 @@ navigation:
             path: ./pages/guides/using-postman-collection.mdx
             slug: using-postman-collection
             hidden: true
+          - page: Painel de Testes
+            path: ./pages/guides/painel-de-testes.mdx
+            slug: painel-de-testes
   - tab: changelog
     layout:
       - changelog: docs/changelog
